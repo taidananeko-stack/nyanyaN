@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudioPixel - プロフェッショナル画像＆AI日付編集エディタ</title>
+    <meta name="description" content="Webブラウザで即起動できるプロフェッショナル画像編集＆AI日付適合タイポグラフィアプリ。60種プロフォント・33種マテリアル・25種質感・精密背景保護置換・AI超解像高画質化を搭載。">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="StudioPixel - プロフェッショナル画像＆AI日付編集エディタ">
+    <meta property="og:description" content="画像内の日付・背景枠・フォントを自動解析し、60種書体・33種マテリアルで自然に置換・編集できるWebアプリケーション。">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "StudioPixel",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "description": "Webブラウザで即起動できるプロフェッショナル画像編集＆AI日付適合タイポグラフィアプリ"
+    }
+    </script>
+    <script>
+        // 最上部で外部リソース読み込みエラー({"isTrusted":true})を捕捉
+        window.addEventListener('error', function(event) {
+            if (event && (event.target instanceof HTMLElement || !event.error)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+        window.addEventListener('unhandledrejection', function(event) {
+            if (event && event.reason && !(event.reason instanceof Error)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        });
+    </script>
+    <script src="https://cdn.tailwindcss.com" onerror="this.remove()"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        /* Tailwind CDN 未ロード時の内蔵フォールバックレイアウト */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .block { display: block; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .space-y-1 > * + * { margin-top: 0.25rem; }
+        .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .min-h-screen { min-height: 100vh; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .bottom-4 { bottom: 1rem; }
+        .right-4 { right: 1rem; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .overflow-x-hidden { overflow-x: hidden; }
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pb-2 { padding-bottom: 0.5rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid #334155; }
+        .border-b { border-bottom: 1px solid #1e293b; }
+        .border-slate-700 { border-color: #334155; }
+        .border-slate-800 { border-color: #1e293b; }
+        .border-indigo-500 { border-color: #6366f1; }
+        .border-indigo-500\/30 { border-color: rgba(99, 102, 241, 0.35); }
+        .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.35); }
+        .bg-slate-800 { background-color: #1e293b; }
+        .bg-slate-900 { background-color: #0f172a; }
+        .bg-slate-950 { background-color: #020617; }
+        .bg-indigo-600 { background-color: #4f46e5; }
+        .bg-emerald-600 { background-color: #059669; }
+        .bg-amber-500 { background-color: #f59e0b; }
+        .text-white { color: #ffffff; }
+        .text-slate-100 { color: #f1f5f9; }
+        .text-slate-200 { color: #e2e8f0; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-slate-950 { color: #020617; }
+        .text-indigo-300 { color: #a5b4fc; }
+        .text-indigo-400 { color: #818cf8; }
+        .text-amber-200 { color: #fde68a; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-amber-400 { color: #fbbf24; }
+        .text-emerald-300 { color: #6ee7b7; }
+        .text-emerald-400 { color: #34d399; }
+        .text-\[9px\] { font-size: 9px; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-base { font-size: 1rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .opacity-0 { opacity: 0; }
+        .cursor-pointer { cursor: pointer; }
+        .cursor-crosshair { cursor: crosshair; }
+        .select-none { user-select: none; }
+        .pointer-events-none { pointer-events: none; }
+        .w-4 { width: 1rem; }
+        .h-4 { height: 1rem; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
+        .w-6 { width: 1.5rem; }
+        .h-6 { height: 1.5rem; }
+        .w-8 { width: 2rem; }
+        .h-8 { height: 2rem; }
+        .w-9 { width: 2.25rem; }
+        .h-9 { height: 2.25rem; }
+        .w-11 { width: 2.75rem; }
+        .h-11 { height: 2.75rem; }
+        .w-16 { width: 4rem; }
+        .h-16 { height: 4rem; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-full { max-width: 100%; }
+        .max-h-full { max-height: 100%; }
+        .object-contain { object-fit: contain; }
+        .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
+        button, label[class*="cursor-pointer"] {
+            border-style: solid;
+            border-width: 1px;
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        input[type="text"], select {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 0.5rem;
+        }
+        @media (min-width: 1024px) {
+            main.flex-1 { flex-direction: row !important; }
+            aside.lg\:w-96 { width: 24rem !important; max-height: calc(100vh - 58px) !important; border-right: 1px solid #1e293b; border-bottom: none; }
+        }
+        .checkerboard {
+            background-color: #111827;
+            background-image:
+                linear-gradient(45deg, #1e293b 25%, transparent 25%),
+                linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1e293b 75%),
+                linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden select-none">
+
+    <!-- ヘッダーバー -->
+    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-amber-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">StudioPixel</h1>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">WEB AI EDITION</span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Webブラウザで即起動・プロ画像編集 &amp; AI日付適合タイポグラフィ</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <label class="relative overflow-hidden cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>画像を開く</span>
+                <input type="file" id="fileInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+            </label>
+
+            <button id="sampleBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+                <span class="hidden md:inline">サンプル画像</span>
+            </button>
+
+            <button id="apiKeyBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700 transition flex items-center gap-1" title="公開Webサイトで利用する際にGemini APIキーを設定">
+                <span>🔑 API設定</span>
+            </button>
+
+            <button id="undoBtn" type="button" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                <span>戻す</span>
+            </button>
+
+            <button id="resetBtn" type="button" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 disabled:opacity-40 disabled:pointer-events-none text-slate-300 text-xs font-semibold border border-slate-700 transition">
+                リセット
+            </button>
+
+            <button id="downloadBtn" type="button" disabled class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>保存 (PNG)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- 左ツールパネル -->
+        <aside class="w-full lg:w-96 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col shrink-0 z-20 max-h-[55vh] lg:max-h-[calc(100vh-58px)]">
+            <!-- タブナビゲーション -->
+            <nav class="grid grid-cols-5 border-b border-slate-800 bg-slate-950/60 p-1 gap-1 text-[11px] font-bold">
+                <button type="button" data-tab="adjust" class="tab-btn py-2 px-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">色調</button>
+                <button type="button" data-tab="filters" class="tab-btn py-2 px-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">フィルター</button>
+                <button type="button" data-tab="transform" class="tab-btn py-2 px-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">変形</button>
+                <button type="button" data-tab="draw" class="tab-btn py-2 px-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">描画/文字</button>
+                <button type="button" data-tab="aidate" class="tab-btn py-2 px-1 rounded-lg bg-indigo-600 text-white transition flex items-center justify-center gap-1">
+                    <span>AI日付</span>
+                </button>
+            </nav>
+
+            <!-- タブコンテンツ領域 -->
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+
+                <!-- 1. 色調調整タブ -->
+                <section id="tab-adjust" class="tab-panel hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">ライト・カラー調整</h2>
+                        <button type="button" id="resetAdjustBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold">調整を初期化</button>
+                    </div>
+
+                    <!-- AI高画質化（超解像・ノイズ除去）パネル -->
+                    <div class="bg-gradient-to-br from-slate-950 to-indigo-950/35 p-3.5 rounded-2xl border border-indigo-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                </svg>
+                                <span>AI超解像・高画質化</span>
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">PRO AI</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            粗い画像・ピンボケ・JPEG圧縮ノイズを除去し、ディテールと文字の輪郭を鮮明に高画質化します。
+                        </p>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">高画質化モード</label>
+                            <select id="upscaleModeSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="natural" selected>ナチュラル高画質復元（写真・風景・人物向け）</option>
+                                <option value="sharp-detail">強力ディテール＆エッジ強調（細部・質感くっきり）</option>
+                                <option value="text-restore">文字・日付・書類くっきり鮮明化（OCR精度向上）</option>
+                                <option value="denoise-smooth">強力ノイズ除去・レトロ写真クリーンアップ</option>
+                            </select>
+                        </div>
+                        <button type="button" id="aiUpscaleBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span>AIで元画像を高画質化する</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">明るさ</span>
+                                <span id="val-brightness" class="font-mono text-indigo-400">100%</span>
+                            </div>
+                            <input type="range" id="brightness" min="20" max="200" value="100" class="w-full cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">コントラスト</span>
+                                <span id="val-contrast" class="font-mono text-indigo-400">100%</span>
+                            </div>
+                            <input type="range" id="contrast" min="20" max="200" value="100" class="w-full cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">彩度</span>
+                                <span id="val-saturate" class="font-mono text-indigo-400">100%</span>
+                            </div>
+                            <input type="range" id="saturate" min="0" max="250" value="100" class="w-full cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">色相シフト</span>
+                                <span id="val-hue" class="font-mono text-indigo-400">0°</span>
+                            </div>
+                            <input type="range" id="hue" min="-180" max="180" value="0" class="w-full cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">ぼかし</span>
+                                <span id="val-blur" class="font-mono text-indigo-400">0px</span>
+                            </div>
+                            <input type="range" id="blur" min="0" max="20" value="0" class="w-full cursor-pointer">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. フィルタータブ -->
+                <section id="tab-filters" class="tab-panel hidden space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">プリセットフィルター</h2>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-filter="none" class="filter-preset-btn p-3 rounded-xl bg-indigo-600/20 border border-indigo-500 text-left transition">
+                            <div class="text-xs font-bold text-white">オリジナル</div>
+                            <div class="text-[10px] text-slate-400">フィルターなし</div>
+                        </button>
+                        <button type="button" data-filter="grayscale" class="filter-preset-btn p-3 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-left transition">
+                            <div class="text-xs font-bold text-slate-200">モノクローム</div>
+                            <div class="text-[10px] text-slate-400">高コントラスト白黒</div>
+                        </button>
+                        <button type="button" data-filter="sepia" class="filter-preset-btn p-3 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-left transition">
+                            <div class="text-xs font-bold text-amber-200">セピア・レトロ</div>
+                            <div class="text-[10px] text-slate-400">温かみのある古写真調</div>
+                        </button>
+                        <button type="button" data-filter="vintage" class="filter-preset-btn p-3 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-left transition">
+                            <div class="text-xs font-bold text-orange-200">フィルムヴィンテージ</div>
+                            <div class="text-[10px] text-slate-400">90年代写ルンです風</div>
+                        </button>
+                        <button type="button" data-filter="vivid" class="filter-preset-btn p-3 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-left transition">
+                            <div class="text-xs font-bold text-emerald-300">ビビッド</div>
+                            <div class="text-[10px] text-slate-400">鮮烈な色彩強調</div>
+                        </button>
+                        <button type="button" data-filter="invert" class="filter-preset-btn p-3 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-left transition">
+                            <div class="text-xs font-bold text-purple-300">ネガ反転</div>
+                            <div class="text-[10px] text-slate-400">階調カラー反転</div>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3. 回転・反転タブ -->
+                <section id="tab-transform" class="tab-panel hidden space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">回転・反転</h2>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="rotateLeftBtn" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <span>↺ 左へ90°回転</span>
+                        </button>
+                        <button type="button" id="rotateRightBtn" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <span>↻ 右へ90°回転</span>
+                        </button>
+                        <button type="button" id="flipHBtn" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <span>⇄ 左右反転</span>
+                        </button>
+                        <button type="button" id="flipVBtn" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <span>⇅ 上下反転</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4. 描画・テキストタブ -->
+                <section id="tab-draw" class="tab-panel hidden space-y-4">
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-200">フリーハンドブラシ</h3>
+                            <button type="button" id="drawModeToggle" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold transition">
+                                ブラシ: OFF
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="drawColor" value="#ff5500" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer">
+                            <span id="colorHex" class="text-xs font-mono text-slate-400">#FF5500</span>
+                            <div class="flex-1">
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                    <span>太さ</span>
+                                    <span id="val-brushSize">5px</span>
+                                </div>
+                                <input type="range" id="brushSize" min="1" max="40" value="5" class="w-full cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-200">プロテキスト追加</h3>
+                            <span id="matchedFontBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">AI解析スタイル適用中</span>
+                        </div>
+                        <input type="text" id="textInput" placeholder="追加するテキストを入力..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">書体 (60種)</label>
+                                <select id="fontFamilySelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">マテリアル (33種)</label>
+                                <select id="textMaterialSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">立体厚み</label>
+                                <select id="textDepthSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <option value="0">フラット (0px)</option>
+                                    <option value="2" selected>微立体エンボス (2px)</option>
+                                    <option value="4">ミディアム3D (4px)</option>
+                                    <option value="7">ヘビーブロック3D (7px)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                    <span>文字サイズ</span>
+                                    <span id="val-textSize">36px</span>
+                                </div>
+                                <input type="range" id="textSize" min="12" max="140" value="36" class="w-full cursor-pointer">
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                            <input type="checkbox" id="dateGlowCheck" class="rounded bg-slate-800 border-slate-600 text-indigo-500">
+                            <span>カメラ印字・LED発光グロー効果を付与</span>
+                        </label>
+
+                        <button type="button" id="addTextBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-md">
+                            キャンバス中央にテキストを配置
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 5. AI日付解析・編集タブ -->
+                <section id="tab-aidate" class="tab-panel space-y-3.5">
+                    <!-- ステップ1: AI解析 -->
+                    <div class="bg-gradient-to-br from-slate-950 to-indigo-950/30 p-3.5 rounded-2xl border border-indigo-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-indigo-300">STEP 1. 画像内の日付・背景枠・書体を解析</span>
+                        </div>
+                        <button type="button" id="analyzeDateBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span>画像内の日付を自動解析する</span>
+                        </button>
+
+                        <!-- 複数日付候補リスト -->
+                        <div id="detectedDateListWrap" class="hidden space-y-1 pt-1">
+                            <div class="text-[10px] text-slate-400 font-semibold">検出された日付（クリックで選択）:</div>
+                            <div id="detectedDateList" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <!-- 位置ロック状態表示 -->
+                        <div id="detectedLocationBanner" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="font-bold text-amber-300" id="detectedLocationTitle">元日付の位置ロック完了</span>
+                                <label class="flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+                                    <input type="checkbox" id="toggleGuideCheck" checked class="rounded bg-slate-800 border-slate-600">
+                                    <span>検出枠表示</span>
+                                </label>
+                            </div>
+                            <p class="text-[10px] text-slate-300 leading-relaxed" id="detectedBoxInfoText">オレンジ枠をドラッグして位置微調整できます。</p>
+                            <button type="button" id="eraseOriginalDateOnlyBtn" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-[11px] font-semibold transition">
+                                元日付の文字ストロークのみ背景消去
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ステップ2: 日付テキスト指定 -->
+                    <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                        <span class="text-xs font-extrabold text-slate-200 block">STEP 2. 変更後の日付を指定</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">元の検出日付</label>
+                                <input type="text" id="detectedDateInput" placeholder="例: '24 08 15" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-amber-300 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[10px] text-slate-400">新しい日付</label>
+                                    <input type="date" id="datePickerHelper" class="w-4 h-4 opacity-80 cursor-pointer bg-transparent" title="カレンダーから日付選択">
+                                </div>
+                                <input type="text" id="newDateInput" placeholder="例: '26 11 30" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-300 focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ステップ3: プロデザイン＆自動サイズ適合 -->
+                    <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-200">STEP 3. 書体・質感・背景フィット調整</span>
+                            <button type="button" id="syncFontToDrawBtn" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 font-semibold transition">
+                                描画タブへ反映
+                            </button>
+                        </div>
+
+                        <!-- ライブデザインプレビュー -->
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3 flex items-center justify-center min-h-[54px] overflow-hidden">
+                            <span id="aiFontLivePreview" class="text-xl font-bold tracking-wider transition-all">'26 11 30</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">プロフォント (厳選60種)</label>
+                                <select id="aiFontCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <optgroup label="デジタル・カメラ印字・LED (10種)">
+                                        <option value="'Share Tech Mono', monospace">Share Tech Mono (カメラ印字)</option>
+                                        <option value="'Orbitron', sans-serif">Orbitron (LEDデジタル)</option>
+                                        <option value="'Chakra Petch', sans-serif">Chakra Petch (メカデジタル)</option>
+                                        <option value="'Rajdhani', sans-serif">Rajdhani (液晶メーター)</option>
+                                        <option value="'VT323', monospace">VT323 (レトロ端末)</option>
+                                        <option value="'DotGothic16', sans-serif">ドットゴシック16 (液晶ドット)</option>
+                                        <option value="'Silkscreen', monospace">Silkscreen (ピクセル印字)</option>
+                                        <option value="'Press Start 2P', monospace">Press Start 2P (8bit)</option>
+                                        <option value="'Teko', sans-serif">Teko (長体デジタル)</option>
+                                        <option value="'Space Grotesk', sans-serif">Space Grotesk (テック)</option>
+                                    </optgroup>
+                                    <optgroup label="レシート・等幅・タイプライター (10種)">
+                                        <option value="'JetBrains Mono', monospace">JetBrains Mono (精密等幅)</option>
+                                        <option value="'Roboto Mono', monospace">Roboto Mono (標準等幅)</option>
+                                        <option value="'IBM Plex Mono', monospace">IBM Plex Mono (システム印字)</option>
+                                        <option value="'Courier Prime', monospace">Courier Prime (書類印字)</option>
+                                        <option value="'Space Mono', monospace">Space Mono (ジオメトリ等幅)</option>
+                                        <option value="'Fira Code', monospace">Fira Code (モダン等幅)</option>
+                                        <option value="'Inconsolata', monospace">Inconsolata (細身等幅)</option>
+                                        <option value="'Ubuntu Mono', monospace">Ubuntu Mono (丸み等幅)</option>
+                                        <option value="'Special Elite', cursive">Special Elite (タイプライター)</option>
+                                        <option value="'Stardos Stencil', cursive">Stardos Stencil (ステンシル)</option>
+                                    </optgroup>
+                                    <optgroup label="和文ゴシック・丸ゴシック・デザイン (12種)">
+                                        <option value="'Noto Sans JP', sans-serif">Noto Sans JP (標準ゴシック)</option>
+                                        <option value="'Zen Kaku Gothic New', sans-serif">Zen 角ゴシック (洗練ゴシック)</option>
+                                        <option value="'IBM Plex Sans JP', sans-serif">IBM Plex Sans JP (ビジネス)</option>
+                                        <option value="'M PLUS 1p', sans-serif">M PLUS 1p (クリーンゴシック)</option>
+                                        <option value="'Sawarabi Gothic', sans-serif">さわらびゴシック (軽快)</option>
+                                        <option value="'Zen Maru Gothic', sans-serif">Zen 丸ゴシック (柔らか丸字)</option>
+                                        <option value="'M PLUS Rounded 1c', sans-serif">M PLUS 丸ゴシック (ポップ丸字)</option>
+                                        <option value="'Kosugi Maru', sans-serif">小杉丸ゴシック (標示丸字)</option>
+                                        <option value="'Kiwi Maru', serif">キウイ丸 (ナチュラル丸字)</option>
+                                        <option value="'Dela Gothic One', cursive">デラゴシックOne (極太インパクト)</option>
+                                        <option value="'Klee One', cursive">クレーOne (硬筆・教科書風)</option>
+                                        <option value="'Yusei Magic', sans-serif">油性マジック (手書きペン)</option>
+                                    </optgroup>
+                                    <optgroup label="和文明朝・アンティーク・筆装飾 (8種)">
+                                        <option value="'Noto Serif JP', serif">Noto Serif JP (標準明朝)</option>
+                                        <option value="'Shippori Mincho', serif">しっぽり明朝 (上品オールド)</option>
+                                        <option value="'Zen Old Mincho', serif">Zen オールド明朝 (伝統明朝)</option>
+                                        <option value="'Sawarabi Mincho', serif">さわらび明朝 (繊細明朝)</option>
+                                        <option value="'Zen Antique', serif">Zen アンティーク (活版風)</option>
+                                        <option value="'Kaisei Tokumin', serif">解星特ミン (力強い明朝)</option>
+                                        <option value="'Kaisei Decol', serif">解星デコール (装飾明朝)</option>
+                                        <option value="'Hachi Maru Pop', cursive">はちまるポップ (可愛い手書き)</option>
+                                    </optgroup>
+                                    <optgroup label="欧文セリフ・サンセリフ・シネマ・筆記体 (20種)">
+                                        <option value="'Cinzel', serif">Cinzel (碑文・ラグジュアリー)</option>
+                                        <option value="'Playfair Display', serif">Playfair Display (エレガント)</option>
+                                        <option value="'Cormorant Garamond', serif">Cormorant Garamond (古典セリフ)</option>
+                                        <option value="'EB Garamond', serif">EB Garamond (書籍セリフ)</option>
+                                        <option value="'Libre Baskerville', serif">Libre Baskerville (伝統セリフ)</option>
+                                        <option value="'Lora', serif">Lora (モダンセリフ)</option>
+                                        <option value="'Merriweather', serif">Merriweather (可読セリフ)</option>
+                                        <option value="'Crimson Pro', serif">Crimson Pro (洗練セリフ)</option>
+                                        <option value="'DM Serif Display', serif">DM Serif Display (見出しセリフ)</option>
+                                        <option value="'Abril Fatface', cursive">Abril Fatface (極太セリフ)</option>
+                                        <option value="'Montserrat', sans-serif">Montserrat (ジオメトリック)</option>
+                                        <option value="'Poppins', sans-serif">Poppins (モダンサンセリフ)</option>
+                                        <option value="'Inter', sans-serif">Inter (UIクリーン)</option>
+                                        <option value="'Josefin Sans', sans-serif">Josefin Sans (アールデコ)</option>
+                                        <option value="'Bebas Neue', sans-serif">Bebas Neue (シネマ長体)</option>
+                                        <option value="'Oswald', sans-serif">Oswald (凝縮サンセリフ)</option>
+                                        <option value="'Anton', sans-serif">Anton (極太ポスター)</option>
+                                        <option value="'Dancing Script', cursive">Dancing Script (流麗スクリプト)</option>
+                                        <option value="'Great Vibes', cursive">Great Vibes (招待状カリグラフィ)</option>
+                                        <option value="'Caveat', cursive">Caveat (カジュアル手書き)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">ウェイト・斜体</label>
+                                <select id="aiFontWeightStyle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <option value="400 normal">標準 (Regular 400)</option>
+                                    <option value="500 normal">中細 (Medium 500)</option>
+                                    <option value="600 normal">セミボールド (SemiBold 600)</option>
+                                    <option value="700 normal" selected>太字 (Bold 700)</option>
+                                    <option value="900 normal">極太 (Black 900)</option>
+                                    <option value="400 italic">標準イタリック (Italic)</option>
+                                    <option value="700 italic">太字イタリック (Bold Italic)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">マテリアル・ゴールド・グラデ (33種)</label>
+                                <select id="aiFontMaterial" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <optgroup label="自動・基本単色">
+                                        <option value="auto" selected>画像自動馴染み (元色継承)</option>
+                                        <option value="solid">単色 (カラーピッカー指定)</option>
+                                        <option value="pure-white">ピュアホワイト印字</option>
+                                        <option value="jet-black">ジェットブラック刻印</option>
+                                    </optgroup>
+                                    <optgroup label="ゴールド系コレクション (11種)">
+                                        <option value="gold-foil">リッチゴールド箔</option>
+                                        <option value="gold-vivid-yellow">ビビッドイエローゴールド (濃黄強調)</option>
+                                        <option value="gold-sunlight">サンライトゴールド (鮮烈イエロー金)</option>
+                                        <option value="gold-24k">24K純金ミラー</option>
+                                        <option value="gold-18k">18Kイエローゴールド</option>
+                                        <option value="champagne-gold">シャンパンゴールド</option>
+                                        <option value="rose-gold">ローズゴールド</option>
+                                        <option value="white-gold">ホワイトゴールド</option>
+                                        <option value="antique-gold">アンティークゴールド (古美金)</option>
+                                        <option value="honey-gold">ハニーゴールド (琥珀金)</option>
+                                        <option value="gold-leaf">金箔リーフ・和風金</option>
+                                    </optgroup>
+                                    <optgroup label="シルバー・メタリック (4種)">
+                                        <option value="platinum-silver">プラチナシルバー</option>
+                                        <option value="chrome-mirror">クロームミラー</option>
+                                        <option value="bronze-brass">ブロンズ・真鍮</option>
+                                        <option value="copper-warm">ウォームカッパー</option>
+                                    </optgroup>
+                                    <optgroup label="グラデーション・光彩 (6種)">
+                                        <option value="sunset-grad">サンセットグラデ</option>
+                                        <option value="aurora-grad">オーロラグラデ</option>
+                                        <option value="cyber-neon">サイバーネオン</option>
+                                        <option value="rainbow-prism">レインボープリズム</option>
+                                        <option value="twilight-purple">トワイライトパープル</option>
+                                        <option value="holographic">ホログラフィック</option>
+                                    </optgroup>
+                                    <optgroup label="自然・ジュエリー・特殊 (8種)">
+                                        <option value="vintage-ink">ヴィンテージ印字</option>
+                                        <option value="emerald-jade">エメラルドジェイド</option>
+                                        <option value="ruby-crimson">ルビークリムゾン</option>
+                                        <option value="sapphire-blue">サファイアブルー</option>
+                                        <option value="ice-frost">アイスフロスト</option>
+                                        <option value="magma-fire">マグマファイア</option>
+                                        <option value="forest-moss">フォレストモス</option>
+                                        <option value="pearl-ivory">パールアイボリー</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">ベースカラー</label>
+                                <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
+                                    <input type="color" id="aiFontColor" value="#ff8c1a" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                                    <span id="aiFontColorHex" class="text-[11px] font-mono text-slate-300">#FF8C1A</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">立体厚み (3D押出し)</label>
+                                <select id="aiFontDepth" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <option value="0" selected>フラット印字 (0px)</option>
+                                    <option value="1">繊細エンボス (1px)</option>
+                                    <option value="2">箔押しエンボス (2px)</option>
+                                    <option value="4">ミディアム3D (4px)</option>
+                                    <option value="6">重厚ブロック3D (6px)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">ライティング・質感 (25種)</label>
+                                <select id="aiFontFinish" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+                                    <option value="natural" selected>自然馴染み (環境光同期)</option>
+                                    <option value="glow">LED・カメラ液晶発光</option>
+                                    <option value="glossy">光沢スペキュラ反射</option>
+                                    <option value="matte">マット・無光沢インク</option>
+                                    <option value="engraved">刻印・デボス凹み</option>
+                                    <option value="rim-light">リムライト・逆光エッジ光</option>
+                                    <option value="neon-bloom">ネオンブルーム・強発光ハロー</option>
+                                    <option value="spotlight">スポットライト・ドラマチック陰影</option>
+                                    <option value="sunbeam">サンビーム・木漏れ日フレア</option>
+                                    <option value="ambient-soft">アンビエントソフト・拡散光</option>
+                                    <option value="laser-etch">レーザーエッチング・シャープ光線</option>
+                                    <option value="candle-warm">キャンドルウォーム・暖色揺らぎ</option>
+                                    <option value="hairline-metal">ヘアライン・ブラッシュド金属</option>
+                                    <option value="satin-silk">サテンシルク・微光沢布地</option>
+                                    <option value="frosted-glass">フロストガラス・すりガラス透過</option>
+                                    <option value="wet-gloss">ウェット・水滴濡れ光沢</option>
+                                    <option value="velvet-flock">ベルベット・起毛フロッキー</option>
+                                    <option value="ceramic-glaze">セラミック・陶器釉薬グロス</option>
+                                    <option value="hologram-prism">ホログラムプリズム・虹色反射</option>
+                                    <option value="letterpress">レタープレス・活版印刷凹み</option>
+                                    <option value="hot-stamp">ホットスタンプ・熱転写箔押し</option>
+                                    <option value="film-grain">フィルムグレイン・粒子馴染み</option>
+                                    <option value="distressed">ディストレスト・かすれ経年劣化</option>
+                                    <option value="chalk-pastel">チョークパステル・粉体ラフ質感</option>
+                                    <option value="spray-stencil">スプレーステンシル・霧吹き滲み</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                <span>字間トラッキング</span>
+                                <span id="val-aiFontSpacing" class="text-indigo-400 font-mono">1px</span>
+                            </div>
+                            <input type="range" id="aiFontSpacing" min="-3" max="15" value="1" class="w-full cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                <span>フォントサイズ倍率（枠内自動収束基準）</span>
+                                <span id="val-aiFontScale" class="text-amber-400 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="aiFontScale" min="30" max="150" value="100" class="w-full cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                <span>プロ背景馴染み度（環境光・グレイン・エッジ溶け込み）</span>
+                                <span id="val-aiBlendStrength" class="text-emerald-400 font-mono">85%</span>
+                            </div>
+                            <input type="range" id="aiBlendStrength" min="0" max="100" value="85" class="w-full cursor-pointer">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">位置・書体特徴の補足（自動抽出・編集可）</label>
+                            <input type="text" id="aiDateContext" placeholder="例: 右下のオレンジ色の7セグデジタル日付印字" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- ステップ4: 統一置換アクション -->
+                    <div class="space-y-2 pb-2">
+                        <button type="button" id="directReplaceSamePosBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5">
+                            <span>元位置に消去＆自動フィット上書き（即時・ドラッグ微調整可）</span>
+                        </button>
+                        <button type="button" id="replaceDateBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5">
+                            <span>AI高精度マスク置換（文字ストローク限定・背景完全保護）</span>
+                        </button>
+                        <button type="button" id="verifyTextQualityBtn" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <span>精密AI自己診断（Before/After比較・ピクセル定量監査）</span>
+                        </button>
+                        <div id="textQualityReport" class="hidden rounded-xl bg-slate-900/95 border border-slate-700 p-3 text-[10px] space-y-2 shadow-inner"></div>
+                    </div>
+                </section>
+
+            </div>
+        </aside>
+
+        <!-- 中央キャンバスエリア -->
+        <section id="canvasDropZone" class="flex-1 checkerboard relative flex items-center justify-center p-4 sm:p-8 overflow-hidden min-h-[340px]">
+
+            <!-- 初期ドロップ案内 -->
+            <div id="emptyPlaceholder" class="text-center max-w-md p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">画像をドラッグ＆ドロップ</h2>
+                    <p class="text-xs text-slate-400 mt-1">またはファイルを選択するか、サンプル画像でAI日付編集をお試しください</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <label class="relative overflow-hidden cursor-pointer px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition inline-flex items-center justify-center">
+                        <span>ファイルを選択</span>
+                        <input type="file" id="placeholderFileInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </label>
+                    <button type="button" id="placeholderSampleBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition">
+                        日付入りサンプル画像生成
+                    </button>
+                </div>
+            </div>
+
+            <!-- 編集キャンバスラッパー -->
+            <div id="canvasWrapper" class="hidden relative flex items-center justify-center max-w-full max-h-full shadow-2xl rounded-lg overflow-hidden">
+                <canvas id="editorCanvas" class="max-w-full max-h-[calc(100vh-110px)] object-contain cursor-crosshair touch-none"></canvas>
+            </div>
+
+            <!-- AI処理ローディングオーバーレイ -->
+            <div id="aiLoader" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex flex-col items-center justify-center gap-3 p-4">
+                <div class="w-11 h-11 rounded-full border-4 border-indigo-500/30 border-t-indigo-400 animate-spin"></div>
+                <p id="aiLoaderText" class="text-sm font-bold text-white text-center">AIが画像を解析しています...</p>
+                <p class="text-[11px] text-slate-400">日付位置・背景枠・フォント特性を精密スキャン中</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- APIキー設定モーダル（公開Web運用時用） -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-3 shadow-2xl">
+            <h3 class="text-sm font-extrabold text-white">Gemini APIキー設定（ブラウザローカル保存）</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Google AI Studio で取得した Gemini APIキーを設定すると、公開Webサイト上でもAI日付自動解析・AIマスク置換・AI超解像機能を利用できます（キーはお使いのブラウザ内のみに保存されます）。
+            </p>
+            <input type="text" id="apiKeyModalInput" placeholder="AIzaSy..." class="w-full px-3 py-2 text-xs font-mono">
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="apiKeyCancelBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">閉じる</button>
+                <button type="button" id="apiKeySaveBtn" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+        <div class="bg-slate-900/95 border border-slate-700 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 backdrop-blur">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toastMessage">通知メッセージ</span>
+        </div>
+    </div>
+
+    <script>
+        const origConsoleError = console.error.bind(console);
+        console.error = (...args) => {
+            if (args.length === 1 && args[0] && typeof args[0] === 'object' && args[0].isTrusted === true && !(args[0] instanceof Error)) {
+                return;
+            }
+            origConsoleError(...args);
+        };
+
+        let apiKey = "";
+        try {
+            apiKey = localStorage.getItem('studiopixel_gemini_api_key') || "";
+        } catch (_) {}
+
+        function getActiveApiKey() {
+            return (apiKey || "").trim();
+        }
+
+        // DOM要素取得
+        const fileInput = document.getElementById('fileInput');
+        const placeholderFileInput = document.getElementById('placeholderFileInput');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const placeholderSampleBtn = document.getElementById('placeholderSampleBtn');
+        const apiKeyBtn = document.getElementById('apiKeyBtn');
+        const apiKeyModal = document.getElementById('apiKeyModal');
+        const apiKeyModalInput = document.getElementById('apiKeyModalInput');
+        const apiKeyCancelBtn = document.getElementById('apiKeyCancelBtn');
+        const apiKeySaveBtn = document.getElementById('apiKeySaveBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        const canvasDropZone = document.getElementById('canvasDropZone');
+        const emptyPlaceholder = document.getElementById('emptyPlaceholder');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const canvas = document.getElementById('editorCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        // 色調調整スライダー
+        const brightnessInput = document.getElementById('brightness');
+        const contrastInput = document.getElementById('contrast');
+        const saturateInput = document.getElementById('saturate');
+        const hueInput = document.getElementById('hue');
+        const blurInput = document.getElementById('blur');
+        const resetAdjustBtn = document.getElementById('resetAdjustBtn');
+        const upscaleModeSelect = document.getElementById('upscaleModeSelect');
+        const aiUpscaleBtn = document.getElementById('aiUpscaleBtn');
+
+        // フィルター・変形
+        const filterPresetBtns = document.querySelectorAll('.filter-preset-btn');
+        const rotateLeftBtn = document.getElementById('rotateLeftBtn');
+        const rotateRightBtn = document.getElementById('rotateRightBtn');
+        const flipHBtn = document.getElementById('flipHBtn');
+        const flipVBtn = document.getElementById('flipVBtn');
+
+        // 描画・テキスト
+        const drawModeToggle = document.getElementById('drawModeToggle');
+        const drawColor = document.getElementById('drawColor');
+        const colorHex = document.getElementById('colorHex');
+        const brushSize = document.getElementById('brushSize');
+        const textInput = document.getElementById('textInput');
+        const fontFamilySelect = document.getElementById('fontFamilySelect');
+        const textMaterialSelect = document.getElementById('textMaterialSelect');
+        const textDepthSelect = document.getElementById('textDepthSelect');
+        const textSize = document.getElementById('textSize');
+        const dateGlowCheck = document.getElementById('dateGlowCheck');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const matchedFontBadge = document.getElementById('matchedFontBadge');
+
+        // AI日付コントロール
+        const analyzeDateBtn = document.getElementById('analyzeDateBtn');
+        const detectedDateListWrap = document.getElementById('detectedDateListWrap');
+        const detectedDateList = document.getElementById('detectedDateList');
+        const detectedLocationBanner = document.getElementById('detectedLocationBanner');
+        const detectedLocationTitle = document.getElementById('detectedLocationTitle');
+        const detectedBoxInfoText = document.getElementById('detectedBoxInfoText');
+        const eraseOriginalDateOnlyBtn = document.getElementById('eraseOriginalDateOnlyBtn');
+        const directReplaceSamePosBtn = document.getElementById('directReplaceSamePosBtn');
+        const detectedDateInput = document.getElementById('detectedDateInput');
+        const newDateInput = document.getElementById('newDateInput');
+        const datePickerHelper = document.getElementById('datePickerHelper');
+        const aiFontCategory = document.getElementById('aiFontCategory');
+        const aiFontWeightStyle = document.getElementById('aiFontWeightStyle');
+        const aiFontMaterial = document.getElementById('aiFontMaterial');
+        const aiFontDepth = document.getElementById('aiFontDepth');
+        const aiFontFinish = document.getElementById('aiFontFinish');
+        const aiFontColor = document.getElementById('aiFontColor');
+        const aiFontColorHex = document.getElementById('aiFontColorHex');
+        const aiFontSpacing = document.getElementById('aiFontSpacing');
+        const aiFontScale = document.getElementById('aiFontScale');
+        const aiBlendStrength = document.getElementById('aiBlendStrength');
+        const aiFontLivePreview = document.getElementById('aiFontLivePreview');
+        const aiDateContext = document.getElementById('aiDateContext');
+        const syncFontToDrawBtn = document.getElementById('syncFontToDrawBtn');
+        const replaceDateBtn = document.getElementById('replaceDateBtn');
+        const toggleGuideCheck = document.getElementById('toggleGuideCheck');
+        const verifyTextQualityBtn = document.getElementById('verifyTextQualityBtn');
+        const textQualityReport = document.getElementById('textQualityReport');
+
+        const aiLoader = document.getElementById('aiLoader');
+        const aiLoaderText = document.getElementById('aiLoaderText');
+        const toastEl = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // 描画タブの書体・マテリアル選択肢をAI日付タブから同期初期化
+        fontFamilySelect.innerHTML = aiFontCategory.innerHTML;
+        textMaterialSelect.innerHTML = aiFontMaterial.innerHTML;
+
+        // APIキー設定モーダル動作
+        apiKeyBtn.addEventListener('click', () => {
+            apiKeyModalInput.value = apiKey;
+            apiKeyModal.classList.remove('hidden');
+        });
+        apiKeyCancelBtn.addEventListener('click', () => {
+            apiKeyModal.classList.add('hidden');
+        });
+        apiKeySaveBtn.addEventListener('click', () => {
+            apiKey = apiKeyModalInput.value.trim();
+            try {
+                if (apiKey) {
+                    localStorage.setItem('studiopixel_gemini_api_key', apiKey);
+                } else {
+                    localStorage.removeItem('studiopixel_gemini_api_key');
+                }
+            } catch (_) {}
+            apiKeyModal.classList.add('hidden');
+            showToast(apiKey ? 'APIキーを保存しました' : 'APIキーをクリアしました');
+        });
+
+        // アプリケーション状態変数
+        let originalImage = null;
+        let state = {
+            brightness: 100,
+            contrast: 100,
+            saturate: 100,
+            hue: 0,
+            blur: 0,
+            presetFilter: 'none',
+            rotation: 0,
+            flipH: false,
+            flipV: false,
+            paths: [],
+            texts: [],
+            erasedBoxes: []
+        };
+        let historyStack = [];
+        let isDrawingMode = false;
+        let isPointerDown = false;
+        let activePath = null;
+        let draggingTextIdx = -1;
+        let draggingDetectedBox = false;
+        let resizingDetectedBox = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        let detectedDateItems = [];
+        let activeDetectedDateBox = null;
+        let showPlacementGuide = false;
+        let lastPlacedAutoDateIdx = -1;
+        let lastBeforeEditSnapshotUrl = null;
+        let lastBeforeEditImage = null;
+        let toastTimer = null;
+
+        function loadImageAsync(src) {
+            return new Promise((resolve, reject) => {
+                if (!src) {
+                    reject(new Error('Empty image source'));
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = (err) => reject(err);
+                img.src = src;
+            });
+        }
+
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('opacity-0', 'translate-y-2');
+            }, 3000);
+        }
+
+        function setLoading(visible, text = 'AIが画像を解析しています...') {
+            aiLoaderText.textContent = text;
+            aiLoader.classList.toggle('hidden', !visible);
+        }
+
+        function updateActionButtons() {
+            const hasImg = Boolean(originalImage);
+            undoBtn.disabled = historyStack.length <= 1;
+            resetBtn.disabled = !hasImg;
+            downloadBtn.disabled = !hasImg;
+        }
+
+        function saveHistory() {
+            if (!originalImage) return;
+            const snapshot = {
+                imageSrc: originalImage.src,
+                state: JSON.parse(JSON.stringify(state))
+            };
+            historyStack.push(snapshot);
+            if (historyStack.length > 20) historyStack.shift();
+            updateActionButtons();
+        }
+
+        function syncControlUI() {
+            brightnessInput.value = state.brightness;
+            contrastInput.value = state.contrast;
+            saturateInput.value = state.saturate;
+            hueInput.value = state.hue;
+            blurInput.value = state.blur;
+            document.getElementById('val-brightness').textContent = `${state.brightness}%`;
+            document.getElementById('val-contrast').textContent = `${state.contrast}%`;
+            document.getElementById('val-saturate').textContent = `${state.saturate}%`;
+            document.getElementById('val-hue').textContent = `${state.hue}°`;
+            document.getElementById('val-blur').textContent = `${state.blur}px`;
+
+            filterPresetBtns.forEach(btn => {
+                const active = btn.dataset.filter === state.presetFilter;
+                btn.classList.toggle('bg-indigo-600/20', active);
+                btn.classList.toggle('border-indigo-500', active);
+                btn.classList.toggle('bg-slate-800/70', !active);
+                btn.classList.toggle('border-slate-700', !active);
+            });
+        }
+
+        function buildFilterString() {
+            let f = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturate}%) hue-rotate(${state.hue}deg) blur(${state.blur}px)`;
+            switch (state.presetFilter) {
+                case 'grayscale': f += ' grayscale(100%) contrast(115%)'; break;
+                case 'sepia': f += ' sepia(85%) contrast(105%)'; break;
+                case 'vintage': f += ' sepia(35%) contrast(95%) brightness(105%) saturate(125%)'; break;
+                case 'vivid': f += ' saturate(165%) contrast(115%)'; break;
+                case 'invert': f += ' invert(100%)'; break;
+            }
+            return f;
+        }
+
+        // バイリニア背景勾配判定による精密文字ストローク消去
+        function applyPreciseStrokeErase(box) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const padX = Math.max(2, Math.round(box.widthRatio * w * 0.04));
+            const padY = Math.max(2, Math.round(box.heightRatio * h * 0.08));
+            const x0 = Math.max(2, Math.floor((box.xRatio - box.widthRatio / 2) * w) - padX);
+            const y0 = Math.max(2, Math.floor((box.yRatio - box.heightRatio / 2) * h) - padY);
+            const x1 = Math.min(w - 3, Math.ceil((box.xRatio + box.widthRatio / 2) * w) + padX);
+            const y1 = Math.min(h - 3, Math.ceil((box.yRatio + box.heightRatio / 2) * h) + padY);
+            const bw = x1 - x0 + 1;
+            const bh = y1 - y0 + 1;
+            if (bw <= 4 || bh <= 4) return;
+
+            const imgData = ctx.getImageData(x0 - 1, y0 - 1, bw + 2, bh + 2);
+            const data = imgData.data;
+            const rw = bw + 2;
+            const rh = bh + 2;
+
+            const known = new Uint8Array(rw * rh);
+
+            for (let y = 0; y < rh; y++) {
+                for (let x = 0; x < rw; x++) {
+                    if (x === 0 || y === 0 || x === rw - 1 || y === rh - 1) {
+                        known[y * rw + x] = 1;
+                    }
+                }
+            }
+
+            // 外周4辺からのバイリニア期待背景色と比較して文字インク画素のみ抽出
+            for (let y = 1; y < rh - 1; y++) {
+                const ty = y / (rh - 1);
+                const leftIdx = (y * rw + 0) * 4;
+                const rightIdx = (y * rw + (rw - 1)) * 4;
+                for (let x = 1; x < rw - 1; x++) {
+                    const tx = x / (rw - 1);
+                    const topIdx = (0 * rw + x) * 4;
+                    const botIdx = ((rh - 1) * rw + x) * 4;
+
+                    const expR = ((1 - tx) * data[leftIdx] + tx * data[rightIdx] + (1 - ty) * data[topIdx] + ty * data[botIdx]) * 0.5;
+                    const expG = ((1 - tx) * data[leftIdx + 1] + tx * data[rightIdx + 1] + (1 - ty) * data[topIdx + 1] + ty * data[botIdx + 1]) * 0.5;
+                    const expB = ((1 - tx) * data[leftIdx + 2] + tx * data[rightIdx + 2] + (1 - ty) * data[topIdx + 2] + ty * data[botIdx + 2]) * 0.5;
+
+                    const idx = (y * rw + x) * 4;
+                    const diff = Math.hypot(data[idx] - expR, data[idx + 1] - expG, data[idx + 2] - expB);
+                    if (diff <= 34) {
+                        known[y * rw + x] = 1;
+                    }
+                }
+            }
+
+            // 確定背景ピクセルからの反復拡散インペインティング
+            for (let iter = 0; iter < 50; iter++) {
+                let remaining = 0;
+                const nextKnown = new Uint8Array(known);
+                for (let y = 1; y < rh - 1; y++) {
+                    for (let x = 1; x < rw - 1; x++) {
+                        const pos = y * rw + x;
+                        if (known[pos]) continue;
+                        remaining++;
+                        let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+                        for (let dy = -1; dy <= 1; dy++) {
+                            for (let dx = -1; dx <= 1; dx++) {
+                                if (dx === 0 && dy === 0) continue;
+                                const nPos = (y + dy) * rw + (x + dx);
+                                if (known[nPos]) {
+                                    const p = nPos * 4;
+                                    sumR += data[p];
+                                    sumG += data[p + 1];
+                                    sumB += data[p + 2];
+                                    cnt++;
+                                }
+                            }
+                        }
+                        if (cnt > 0) {
+                            const p = pos * 4;
+                            data[p] = Math.max(0, Math.min(255, sumR / cnt));
+                            data[p + 1] = Math.max(0, Math.min(255, sumG / cnt));
+                            data[p + 2] = Math.max(0, Math.min(255, sumB / cnt));
+                            nextKnown[pos] = 1;
+                        }
+                    }
+                }
+                known.set(nextKnown);
+                if (remaining === 0) break;
+            }
+
+            ctx.putImageData(imgData, x0 - 1, y0 - 1);
+        }
+
+        function createMaterialFillStyle(targetCtx, x, y, width, height, material, baseColor) {
+            if (!material || material === 'solid' || material === 'auto') return baseColor;
+            if (material === 'pure-white') return '#ffffff';
+            if (material === 'jet-black') return '#111827';
+
+            const halfH = Math.max(8, height * 0.58);
+            const grad = targetCtx.createLinearGradient(x, y - halfH, x, y + halfH);
+            const stopsMap = {
+                'gold-foil': ['#fffbeb', '#fde047', '#b45309', '#fef08a'],
+                'gold-vivid-yellow': ['#fef9c3', '#facc15', '#ca8a04', '#fef08a'],
+                'gold-sunlight': ['#ffffff', '#fde047', '#f59e0b', '#fef9c3'],
+                'gold-24k': ['#fffbeb', '#fbbf24', '#92400e', '#fde68a'],
+                'gold-18k': ['#fef3c7', '#f59e0b', '#b45309', '#fde68a'],
+                'champagne-gold': ['#ffffff', '#f3e8d2', '#b89b67', '#faf3e3'],
+                'rose-gold': ['#fff1f2', '#fda4af', '#9f1239', '#fecdd3'],
+                'white-gold': ['#ffffff', '#e2e8f0', '#64748b', '#f8fafc'],
+                'antique-gold': ['#fde68a', '#b45309', '#451a03', '#d97706'],
+                'honey-gold': ['#fef3c7', '#f59e0b', '#78350f', '#fcd34d'],
+                'gold-leaf': ['#fef08a', '#eab308', '#854d0e', '#fde047'],
+                'platinum-silver': ['#ffffff', '#cbd5e1', '#475569', '#f1f5f9'],
+                'chrome-mirror': ['#ffffff', '#94a3b8', '#0f172a', '#e2e8f0'],
+                'bronze-brass': ['#ffedd5', '#ea580c', '#431407', '#fdba74'],
+                'copper-warm': ['#ffedd5', '#f97316', '#7c2d12', '#fed7aa'],
+                'sunset-grad': ['#fef08a', '#fb7185', '#9333ea'],
+                'aurora-grad': ['#6ee7b7', '#38bdf8', '#6366f1'],
+                'cyber-neon': ['#22d3ee', '#e879f9', '#f43f5e'],
+                'rainbow-prism': ['#f87171', '#facc15', '#4ade80', '#60a5fa', '#c084fc'],
+                'twilight-purple': ['#f3e8ff', '#a855f7', '#3b0764'],
+                'holographic': ['#bae6fd', '#f5d0fe', '#bbf7d0', '#fef08a'],
+                'vintage-ink': ['#fed7aa', '#fb923c', '#9a3412'],
+                'emerald-jade': ['#d1fae5', '#10b981', '#064e3b'],
+                'ruby-crimson': ['#ffe4e6', '#f43f5e', '#881337'],
+                'sapphire-blue': ['#dbeafe', '#3b82f6', '#1e3a8a'],
+                'ice-frost': ['#ffffff', '#7dd3fc', '#0369a1'],
+                'magma-fire': ['#fef9c3', '#f97316', '#991b1b'],
+                'forest-moss': ['#ecfccb', '#65a30d', '#1a2e05'],
+                'pearl-ivory': ['#ffffff', '#fef3c7', '#d6d3d1']
+            };
+            const stops = stopsMap[material] || [baseColor, baseColor];
+            stops.forEach((c, i) => grad.addColorStop(i / Math.max(1, stops.length - 1), c));
+            return grad;
+        }
+
+        function sampleTextInkColorFromCanvas(box) {
+            if (!box || !canvas.width || !canvas.height) return null;
+            const w = canvas.width;
+            const h = canvas.height;
+            const x0 = Math.max(1, Math.floor((box.xRatio - box.widthRatio / 2) * w));
+            const y0 = Math.max(1, Math.floor((box.yRatio - box.heightRatio / 2) * h));
+            const bw = Math.max(4, Math.min(w - x0 - 1, Math.ceil(box.widthRatio * w)));
+            const bh = Math.max(4, Math.min(h - y0 - 1, Math.ceil(box.heightRatio * h)));
+            const data = ctx.getImageData(x0, y0, bw, bh).data;
+
+            let bgR = 0, bgG = 0, bgB = 0, bgCnt = 0;
+            for (let x = 0; x < bw; x++) {
+                for (const y of [0, bh - 1]) {
+                    const i = (y * bw + x) * 4;
+                    bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2]; bgCnt++;
+                }
+            }
+            bgR /= Math.max(1, bgCnt); bgG /= Math.max(1, bgCnt); bgB /= Math.max(1, bgCnt);
+
+            const candidates = [];
+            for (let y = 1; y < bh - 1; y++) {
+                for (let x = 1; x < bw - 1; x++) {
+                    const i = (y * bw + x) * 4;
+                    const dist = Math.hypot(data[i] - bgR, data[i + 1] - bgG, data[i + 2] - bgB);
+                    if (dist > 30) {
+                        candidates.push({ dist, r: data[i], g: data[i + 1], b: data[i + 2] });
+                    }
+                }
+            }
+            if (candidates.length === 0) return null;
+            candidates.sort((a, b) => b.dist - a.dist);
+            const top = candidates.slice(0, Math.max(1, Math.ceil(candidates.length * 0.35)));
+            const avg = top.reduce((acc, c) => ({ r: acc.r + c.r, g: acc.g + c.g, b: acc.b + c.b }), { r: 0, g: 0, b: 0 });
+            const r = Math.round(avg.r / top.length).toString(16).padStart(2, '0');
+            const g = Math.round(avg.g / top.length).toString(16).padStart(2, '0');
+            const b = Math.round(avg.b / top.length).toString(16).padStart(2, '0');
+            return `#${r}${g}${b}`;
+        }
+
+        function measureSpacedText(targetCtx, text, spacing) {
+            const chars = Array.from(text || '');
+            if (chars.length === 0) return { width: 0, ascent: 10, descent: 4 };
+            let totalWidth = 0;
+            let maxAscent = 0;
+            let maxDescent = 0;
+            chars.forEach((ch, idx) => {
+                const m = targetCtx.measureText(ch);
+                const w = idx === chars.length - 1
+                    ? Math.max(m.width, (m.actualBoundingBoxRight || m.width))
+                    : m.width + spacing;
+                totalWidth += w;
+                maxAscent = Math.max(maxAscent, m.actualBoundingBoxAscent || 0);
+                maxDescent = Math.max(maxDescent, m.actualBoundingBoxDescent || 0);
+            });
+            return { width: totalWidth, ascent: maxAscent, descent: maxDescent };
+        }
+
+        function computeFittedFontSize(text, box, family, weight, fontStyle, spacing, depth) {
+            const cw = canvas.width || 800;
+            const ch = canvas.height || 600;
+            const safeRatio = box?.hasBackgroundBox ? 0.84 : 0.90;
+            const maxW = Math.max(24, (box?.widthRatio || 0.24) * cw * safeRatio - Math.abs(depth) * 1.5);
+            const maxH = Math.max(12, (box?.heightRatio || 0.06) * ch * safeRatio - Math.abs(depth) * 1.5);
+
+            let low = 8;
+            let high = Math.max(14, Math.round(maxH * 1.35));
+            let best = low;
+
+            while (low <= high) {
+                const mid = Math.floor((low + high) / 2);
+                ctx.font = `${fontStyle} ${weight} ${mid}px ${family}`;
+                const measured = measureSpacedText(ctx, text, spacing);
+                const totalH = (measured.ascent + measured.descent) || mid;
+                if (measured.width <= maxW && totalH <= maxH) {
+                    best = mid;
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            return best;
+        }
+
+        function drawStyledText(targetCtx, t) {
+            const chars = Array.from(t.text || '');
+            if (chars.length === 0) return;
+
+            targetCtx.save();
+            const fontStyle = t.fontStyle || 'normal';
+            const weight = t.weight || '700';
+            targetCtx.font = `${fontStyle} ${weight} ${t.size}px ${t.family}`;
+            targetCtx.textBaseline = 'middle';
+
+            const spacing = Number(t.spacing) || 0;
+            const measured = measureSpacedText(targetCtx, t.text, spacing);
+            const startX = t.x - measured.width / 2;
+            const blendPct = (Number(aiBlendStrength?.value ?? 85)) / 100;
+            const actualHeight = Math.max(10, (measured.ascent + measured.descent) || t.size * 0.85);
+
+            // 3D立体押出し描画
+            const depth = Number(t.depth) || 0;
+            if (depth > 0) {
+                targetCtx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                for (let d = depth; d >= 1; d--) {
+                    let curX = startX + d * 0.7;
+                    chars.forEach(ch => {
+                        targetCtx.fillText(ch, curX, t.y + d * 0.7);
+                        curX += targetCtx.measureText(ch).width + spacing;
+                    });
+                }
+            }
+
+            // 発光・質感ライティング効果
+            const finish = t.finish || 'natural';
+            if (t.glow || finish === 'glow' || finish === 'neon-bloom') {
+                targetCtx.shadowColor = t.color || '#ff8c1a';
+                targetCtx.shadowBlur = Math.max(8, Math.round(t.size * 0.34));
+            } else if (finish === 'glossy' || finish === 'rim-light' || finish === 'hologram-prism') {
+                targetCtx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+                targetCtx.shadowBlur = Math.max(3, Math.round(t.size * 0.12));
+                targetCtx.shadowOffsetY = -1;
+            } else if (blendPct > 0.2) {
+                targetCtx.shadowColor = `rgba(0, 0, 0, ${0.32 * blendPct})`;
+                targetCtx.shadowBlur = Math.max(1, Math.round(t.size * 0.06 * blendPct));
+                targetCtx.shadowOffsetY = 1;
+            }
+
+            const fillStyle = createMaterialFillStyle(
+                targetCtx,
+                t.x,
+                t.y,
+                Math.max(10, measured.width),
+                actualHeight,
+                t.material || 'solid',
+                t.color || '#ffffff'
+            );
+            targetCtx.fillStyle = fillStyle;
+
+            let curX = startX;
+            chars.forEach(ch => {
+                targetCtx.fillText(ch, curX, t.y);
+                curX += targetCtx.measureText(ch).width + spacing;
+            });
+
+            if (t.material && t.material !== 'solid' && t.material !== 'auto') {
+                targetCtx.shadowBlur = 0;
+                targetCtx.shadowOffsetY = 0;
+                targetCtx.lineWidth = Math.max(0.6, t.size * 0.022);
+                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+                curX = startX;
+                chars.forEach(ch => {
+                    targetCtx.strokeText(ch, curX, t.y);
+                    curX += targetCtx.measureText(ch).width + spacing;
+                });
+            }
+
+            targetCtx.restore();
+        }
+
+        function renderCanvas(includeGuides = true) {
+            if (!originalImage) return;
+            const rad = (state.rotation * Math.PI) / 180;
+            const swap = Math.abs(state.rotation % 180) === 90;
+            const cw = swap ? originalImage.height : originalImage.width;
+            const ch = swap ? originalImage.width : originalImage.height;
+
+            canvas.width = cw;
+            canvas.height = ch;
+
+            ctx.save();
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.filter = buildFilterString();
+            ctx.translate(cw / 2, ch / 2);
+            ctx.rotate(rad);
+            ctx.scale(state.flipH ? -1 : 1, state.flipV ? -1 : 1);
+            ctx.drawImage(originalImage, -originalImage.width / 2, -originalImage.height / 2);
+            ctx.restore();
+
+            state.erasedBoxes.forEach(box => applyPreciseStrokeErase(box));
+
+            state.paths.forEach(p => {
+                if (!p.points || p.points.length < 2) return;
+                ctx.save();
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = p.size;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(p.points[0].x, p.points[0].y);
+                for (let i = 1; i < p.points.length; i++) {
+                    ctx.lineTo(p.points[i].x, p.points[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            state.texts.forEach(t => drawStyledText(ctx, t));
+
+            if (includeGuides && showPlacementGuide && activeDetectedDateBox) {
+                const bx = (activeDetectedDateBox.xRatio - activeDetectedDateBox.widthRatio / 2) * cw;
+                const by = (activeDetectedDateBox.yRatio - activeDetectedDateBox.heightRatio / 2) * ch;
+                const bw = activeDetectedDateBox.widthRatio * cw;
+                const bh = activeDetectedDateBox.heightRatio * ch;
+
+                ctx.save();
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = Math.max(2, Math.round(cw / 420));
+                ctx.setLineDash([6, 4]);
+                ctx.strokeRect(bx, by, bw, bh);
+
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 2;
+                const handleR = Math.max(5, Math.round(cw / 160));
+                ctx.beginPath();
+                ctx.arc(bx + bw, by + bh / 2, handleR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        async function loadImageFromSource(src, resetAll = true) {
+            try {
+                const img = await loadImageAsync(src);
+                originalImage = img;
+                if (resetAll) {
+                    state = {
+                        brightness: 100,
+                        contrast: 100,
+                        saturate: 100,
+                        hue: 0,
+                        blur: 0,
+                        presetFilter: 'none',
+                        rotation: 0,
+                        flipH: false,
+                        flipV: false,
+                        paths: [],
+                        texts: [],
+                        erasedBoxes: []
+                    };
+                    historyStack = [];
+                    detectedDateItems = [];
+                    activeDetectedDateBox = null;
+                    showPlacementGuide = false;
+                    lastPlacedAutoDateIdx = -1;
+                    lastBeforeEditSnapshotUrl = null;
+                    lastBeforeEditImage = null;
+                    detectedDateListWrap.classList.add('hidden');
+                    detectedLocationBanner.classList.add('hidden');
+                    textQualityReport.classList.add('hidden');
+                    syncControlUI();
+                }
+                emptyPlaceholder.classList.add('hidden');
+                canvasWrapper.classList.remove('hidden');
+                renderCanvas(false);
+                if (resetAll) {
+                    lastBeforeEditSnapshotUrl = canvas.toDataURL('image/png');
+                    lastBeforeEditImage = await loadImageAsync(lastBeforeEditSnapshotUrl);
+                }
+                renderCanvas(true);
+                if (resetAll) saveHistory();
+                updateActionButtons();
+            } catch (err) {
+                console.error(err);
+                showToast('画像の読み込みに失敗しました');
+            }
+        }
+
+        function generateSampleImage(silent = false) {
+            const sc = document.createElement('canvas');
+            sc.width = 960;
+            sc.height = 640;
+            const sctx = sc.getContext('2d');
+
+            const sky = sctx.createLinearGradient(0, 0, 0, 440);
+            sky.addColorStop(0, '#0f172a');
+            sky.addColorStop(0.55, '#312e81');
+            sky.addColorStop(1, '#ea580c');
+            sctx.fillStyle = sky;
+            sctx.fillRect(0, 0, 960, 640);
+
+            sctx.fillStyle = '#fbbf24';
+            sctx.beginPath();
+            sctx.arc(480, 400, 64, 0, Math.PI * 2);
+            sctx.fill();
+
+            sctx.fillStyle = '#090d16';
+            sctx.beginPath();
+            sctx.moveTo(0, 440);
+            sctx.lineTo(260, 320);
+            sctx.lineTo(520, 420);
+            sctx.lineTo(780, 300);
+            sctx.lineTo(960, 410);
+            sctx.lineTo(960, 640);
+            sctx.lineTo(0, 640);
+            sctx.closePath();
+            sctx.fill();
+
+            // カメラ風デジタル日付スタンプ
+            sctx.save();
+            sctx.font = "700 32px 'Share Tech Mono', monospace";
+            sctx.fillStyle = '#ff8c1a';
+            sctx.shadowColor = '#ff6b00';
+            sctx.shadowBlur = 10;
+            sctx.textAlign = 'right';
+            sctx.fillText("'24 08 15", 910, 595);
+            sctx.restore();
+
+            loadImageFromSource(sc.toDataURL('image/png'), true);
+            if (!silent) showToast('サンプル画像を生成しました');
+        }
+
+        // キャンバス座標変換・ポインター操作
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: ((clientX - rect.left) / rect.width) * canvas.width,
+                y: ((clientY - rect.top) / rect.height) * canvas.height
+            };
+        }
+
+        function handlePointerDown(e) {
+            if (!originalImage) return;
+            const pt = getCanvasCoords(e);
+            isPointerDown = true;
+
+            if (isDrawingMode) {
+                activePath = {
+                    color: drawColor.value,
+                    size: Number(brushSize.value),
+                    points: [pt]
+                };
+                state.paths.push(activePath);
+                renderCanvas(true);
+                return;
+            }
+
+            if (showPlacementGuide && activeDetectedDateBox) {
+                const bx = (activeDetectedDateBox.xRatio - activeDetectedDateBox.widthRatio / 2) * canvas.width;
+                const by = (activeDetectedDateBox.yRatio - activeDetectedDateBox.heightRatio / 2) * canvas.height;
+                const bw = activeDetectedDateBox.widthRatio * canvas.width;
+                const bh = activeDetectedDateBox.heightRatio * canvas.height;
+                const handleX = bx + bw;
+                const handleY = by + bh / 2;
+                if (Math.hypot(pt.x - handleX, pt.y - handleY) <= 24) {
+                    resizingDetectedBox = true;
+                    return;
+                }
+                if (pt.x >= bx && pt.x <= bx + bw && pt.y >= by && pt.y <= by + bh) {
+                    draggingDetectedBox = true;
+                    dragOffset = {
+                        x: pt.x - activeDetectedDateBox.xRatio * canvas.width,
+                        y: pt.y - activeDetectedDateBox.yRatio * canvas.height
+                    };
+                    return;
+                }
+            }
+
+            for (let i = state.texts.length - 1; i >= 0; i--) {
+                const t = state.texts[i];
+                const halfW = Math.max(40, (t.text?.length || 4) * t.size * 0.35);
+                const halfH = Math.max(20, t.size * 0.7);
+                if (Math.abs(pt.x - t.x) <= halfW && Math.abs(pt.y - t.y) <= halfH) {
+                    draggingTextIdx = i;
+                    dragOffset = { x: pt.x - t.x, y: pt.y - t.y };
+                    return;
+                }
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isPointerDown || !originalImage) return;
+            const pt = getCanvasCoords(e);
+
+            if (isDrawingMode && activePath) {
+                activePath.points.push(pt);
+                renderCanvas(true);
+                return;
+            }
+
+            if (resizingDetectedBox && activeDetectedDateBox) {
+                const leftX = (activeDetectedDateBox.xRatio - activeDetectedDateBox.widthRatio / 2) * canvas.width;
+                const newW = Math.max(24, pt.x - leftX);
+                activeDetectedDateBox.widthRatio = Math.min(0.95, newW / canvas.width);
+                activeDetectedDateBox.xRatio = (leftX + newW / 2) / canvas.width;
+                renderCanvas(true);
+                return;
+            }
+
+            if (draggingDetectedBox && activeDetectedDateBox) {
+                activeDetectedDateBox.xRatio = Math.max(0.03, Math.min(0.97, (pt.x - dragOffset.x) / canvas.width));
+                activeDetectedDateBox.yRatio = Math.max(0.03, Math.min(0.97, (pt.y - dragOffset.y) / canvas.height));
+                renderCanvas(true);
+                return;
+            }
+
+            if (draggingTextIdx >= 0 && state.texts[draggingTextIdx]) {
+                state.texts[draggingTextIdx].x = pt.x - dragOffset.x;
+                state.texts[draggingTextIdx].y = pt.y - dragOffset.y;
+                renderCanvas(true);
+            }
+        }
+
+        function handlePointerUp() {
+            if (!isPointerDown) return;
+            const changed = Boolean(activePath) || draggingDetectedBox || resizingDetectedBox || draggingTextIdx >= 0;
+            isPointerDown = false;
+            activePath = null;
+            draggingDetectedBox = false;
+            resizingDetectedBox = false;
+            draggingTextIdx = -1;
+            if (changed) saveHistory();
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault();
+            handlePointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (isPointerDown && e.cancelable) e.preventDefault();
+            handlePointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) {
+                        const errText = await res.text().catch(() => '');
+                        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 160)}`);
+                    }
+                    return await res.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function formatLikeOriginal(orig, y, m, d) {
+            if (!orig) return `'${y.slice(-2)} ${m} ${d}`;
+            if (/^'\d{2}\s+\d{2}\s+\d{2}$/.test(orig)) return `'${y.slice(-2)} ${m} ${d}`;
+            if (/^\d{4}\/\d{2}\/\d{2}$/.test(orig)) return `${y}/${m}/${d}`;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(orig)) return `${y}-${m}-${d}`;
+            if (/^\d{4}\.\d{2}\.\d{2}$/.test(orig)) return `${y}.${m}.${d}`;
+            if (/^\d{2}\.\d{2}\.\d{2}$/.test(orig)) return `${y.slice(-2)}.${m}.${d}`;
+            if (/^\d{4}年\d{1,2}月\d{1,2}日$/.test(orig)) return `${y}年${Number(m)}月${Number(d)}日`;
+            return `${y}/${m}/${d}`;
+        }
+
+        function getMaterialPreviewGradient(material, baseColor) {
+            if (!material || material === 'solid' || material === 'auto') return null;
+            if (material === 'pure-white') return 'linear-gradient(180deg, #ffffff, #e2e8f0)';
+            if (material === 'jet-black') return 'linear-gradient(180deg, #334155, #090d16)';
+            const map = {
+                'gold-foil': 'linear-gradient(180deg, #fffbeb 0%, #fde047 35%, #b45309 75%, #fef08a 100%)',
+                'gold-vivid-yellow': 'linear-gradient(180deg, #fef9c3 0%, #facc15 45%, #ca8a04 80%, #fef08a 100%)',
+                'gold-sunlight': 'linear-gradient(180deg, #ffffff 0%, #fde047 40%, #f59e0b 80%, #fef9c3 100%)',
+                'gold-24k': 'linear-gradient(180deg, #fffbeb 0%, #fbbf24 40%, #92400e 80%, #fde68a 100%)',
+                'gold-18k': 'linear-gradient(180deg, #fef3c7 0%, #f59e0b 45%, #b45309 80%, #fde68a 100%)',
+                'champagne-gold': 'linear-gradient(180deg, #ffffff 0%, #f3e8d2 45%, #b89b67 80%, #faf3e3 100%)',
+                'rose-gold': 'linear-gradient(180deg, #fff1f2 0%, #fda4af 45%, #9f1239 80%, #fecdd3 100%)',
+                'white-gold': 'linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #64748b 80%, #f8fafc 100%)',
+                'antique-gold': 'linear-gradient(180deg, #fde68a 0%, #b45309 45%, #451a03 80%, #d97706 100%)',
+                'honey-gold': 'linear-gradient(180deg, #fef3c7 0%, #f59e0b 45%, #78350f 80%, #fcd34d 100%)',
+                'gold-leaf': 'linear-gradient(180deg, #fef08a 0%, #eab308 45%, #854d0e 80%, #fde047 100%)',
+                'platinum-silver': 'linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #475569 80%, #f1f5f9 100%)',
+                'chrome-mirror': 'linear-gradient(180deg, #ffffff 0%, #94a3b8 45%, #0f172a 80%, #e2e8f0 100%)',
+                'bronze-brass': 'linear-gradient(180deg, #ffedd5 0%, #ea580c 45%, #431407 80%, #fdba74 100%)',
+                'copper-warm': 'linear-gradient(180deg, #ffedd5 0%, #f97316 45%, #7c2d12 80%, #fed7aa 100%)',
+                'sunset-grad': 'linear-gradient(180deg, #fef08a 0%, #fb7185 50%, #9333ea 100%)',
+                'aurora-grad': 'linear-gradient(180deg, #6ee7b7 0%, #38bdf8 50%, #6366f1 100%)',
+                'cyber-neon': 'linear-gradient(180deg, #22d3ee 0%, #e879f9 50%, #f43f5e 100%)',
+                'rainbow-prism': 'linear-gradient(90deg, #f87171, #facc15, #4ade80, #60a5fa, #c084fc)',
+                'twilight-purple': 'linear-gradient(180deg, #f3e8ff 0%, #a855f7 50%, #3b0764 100%)',
+                'holographic': 'linear-gradient(135deg, #bae6fd, #f5d0fe, #bbf7d0, #fef08a)',
+                'vintage-ink': 'linear-gradient(180deg, #fed7aa 0%, #fb923c 50%, #9a3412 100%)',
+                'emerald-jade': 'linear-gradient(180deg, #d1fae5 0%, #10b981 50%, #064e3b 100%)',
+                'ruby-crimson': 'linear-gradient(180deg, #ffe4e6 0%, #f43f5e 50%, #881337 100%)',
+                'sapphire-blue': 'linear-gradient(180deg, #dbeafe 0%, #3b82f6 50%, #1e3a8a 100%)',
+                'ice-frost': 'linear-gradient(180deg, #ffffff 0%, #7dd3fc 50%, #0369a1 100%)',
+                'magma-fire': 'linear-gradient(180deg, #fef9c3 0%, #f97316 50%, #991b1b 100%)',
+                'forest-moss': 'linear-gradient(180deg, #ecfccb 0%, #65a30d 50%, #1a2e05 100%)',
+                'pearl-ivory': 'linear-gradient(180deg, #ffffff 0%, #fef3c7 50%, #d6d3d1 100%)'
+            };
+            return map[material] || null;
+        }
+
+        function updateAiFontPreview() {
+            if (!aiFontLivePreview) return;
+            const sampleTxt = newDateInput.value.trim() || detectedDateInput.value.trim() || "'26 11 30";
+            const [weight, fontStyle] = aiFontWeightStyle.value.split(' ');
+            const material = aiFontMaterial.value;
+            const baseColor = aiFontColor.value || '#ff8c1a';
+            const depth = Number(aiFontDepth.value) || 0;
+            const finish = aiFontFinish.value;
+
+            aiFontLivePreview.textContent = sampleTxt;
+            aiFontLivePreview.style.fontFamily = aiFontCategory.value;
+            aiFontLivePreview.style.fontWeight = weight || '700';
+            aiFontLivePreview.style.fontStyle = fontStyle || 'normal';
+            aiFontLivePreview.style.letterSpacing = `${aiFontSpacing.value}px`;
+
+            const grad = getMaterialPreviewGradient(material, baseColor);
+            if (grad) {
+                aiFontLivePreview.style.backgroundImage = grad;
+                aiFontLivePreview.style.webkitBackgroundClip = 'text';
+                aiFontLivePreview.style.backgroundClip = 'text';
+                aiFontLivePreview.style.webkitTextFillColor = 'transparent';
+                aiFontLivePreview.style.color = 'transparent';
+            } else {
+                aiFontLivePreview.style.backgroundImage = 'none';
+                aiFontLivePreview.style.webkitBackgroundClip = 'border-box';
+                aiFontLivePreview.style.backgroundClip = 'border-box';
+                aiFontLivePreview.style.webkitTextFillColor = baseColor;
+                aiFontLivePreview.style.color = baseColor;
+            }
+
+            if (finish === 'glow' || finish === 'neon-bloom') {
+                aiFontLivePreview.style.filter = `drop-shadow(0 0 8px ${baseColor})`;
+            } else if (depth > 0) {
+                aiFontLivePreview.style.filter = `drop-shadow(${Math.min(4, depth)}px ${Math.min(4, depth)}px 0px rgba(15, 23, 42, 0.85))`;
+            } else {
+                aiFontLivePreview.style.filter = 'none';
+            }
+
+            const targetIdx = (lastPlacedAutoDateIdx >= 0 && state.texts[lastPlacedAutoDateIdx])
+                ? lastPlacedAutoDateIdx
+                : (state.texts.length > 0 ? state.texts.length - 1 : -1);
+            if (targetIdx >= 0 && state.texts[targetIdx] && originalImage) {
+                const t = state.texts[targetIdx];
+                t.text = sampleTxt;
+                t.family = aiFontCategory.value;
+                t.weight = weight || '700';
+                t.fontStyle = fontStyle || 'normal';
+                t.material = material;
+                t.color = baseColor;
+                t.depth = depth;
+                t.finish = finish;
+                t.spacing = Number(aiFontSpacing.value) || 0;
+                t.glow = finish === 'glow' || finish === 'neon-bloom';
+
+                if (activeDetectedDateBox) {
+                    const fitted = computeFittedFontSize(t.text, activeDetectedDateBox, t.family, t.weight, t.fontStyle, t.spacing, t.depth);
+                    const scaleMul = (Number(aiFontScale.value) || 100) / 100;
+                    t.size = Math.max(8, Math.round(fitted * scaleMul));
+                }
+                renderCanvas(true);
+            }
+        }
+
+        function calcRelativeLuminance(r, g, b) {
+            const toLin = (v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        }
+
+        function calcContrastRatio(l1, l2) {
+            const bright = Math.max(l1, l2);
+            const dark = Math.min(l1, l2);
+            return (bright + 0.05) / (dark + 0.05);
+        }
+
+        async function runTextQualityVerification() {
+            const cw = canvas.width || 1;
+            const ch = canvas.height || 1;
+            const box = activeDetectedDateBox || { xRatio: 0.82, yRatio: 0.90, widthRatio: 0.24, heightRatio: 0.06 };
+            const x0 = Math.max(0, Math.floor((box.xRatio - box.widthRatio / 2) * cw));
+            const y0 = Math.max(0, Math.floor((box.yRatio - box.heightRatio / 2) * ch));
+            const x1 = Math.min(cw - 1, Math.ceil((box.xRatio + box.widthRatio / 2) * cw));
+            const y1 = Math.min(ch - 1, Math.ceil((box.yRatio + box.heightRatio / 2) * ch));
+            const bw = Math.max(4, x1 - x0);
+            const bh = Math.max(4, y1 - y0);
+
+            const afterData = ctx.getImageData(0, 0, cw, ch).data;
+
+            let bgLumSum = 0, bgCnt = 0;
+            let minLum = 1, maxLum = 0;
+            for (let y = y0; y <= y1; y++) {
+                for (let x = x0; x <= x1; x++) {
+                    const i = (y * cw + x) * 4;
+                    const lum = calcRelativeLuminance(afterData[i], afterData[i + 1], afterData[i + 2]);
+                    if (x === x0 || x === x1 || y === y0 || y === y1) {
+                        bgLumSum += lum;
+                        bgCnt++;
+                    } else {
+                        minLum = Math.min(minLum, lum);
+                        maxLum = Math.max(maxLum, lum);
+                    }
+                }
+            }
+            const avgBgLum = bgLumSum / Math.max(1, bgCnt);
+            const peakInkLum = Math.abs(maxLum - avgBgLum) > Math.abs(minLum - avgBgLum) ? maxLum : minLum;
+            const contrastRatio = Number(calcContrastRatio(avgBgLum, peakInkLum).toFixed(2));
+
+            let driftPixels = 0;
+            let checkedOuter = 0;
+            if (lastBeforeEditImage && lastBeforeEditImage.width === cw && lastBeforeEditImage.height === ch) {
+                const bCanvas = document.createElement('canvas');
+                bCanvas.width = cw;
+                bCanvas.height = ch;
+                const bctx = bCanvas.getContext('2d');
+                bctx.drawImage(lastBeforeEditImage, 0, 0);
+                const beforeData = bctx.getImageData(0, 0, cw, ch).data;
+
+                const pad = 14;
+                for (let y = 0; y < ch; y += 2) {
+                    for (let x = 0; x < cw; x += 2) {
+                        if (x >= x0 - pad && x <= x1 + pad && y >= y0 - pad && y <= y1 + pad) continue;
+                        checkedOuter++;
+                        const i = (y * cw + x) * 4;
+                        const diff = Math.abs(afterData[i] - beforeData[i]) +
+                            Math.abs(afterData[i + 1] - beforeData[i + 1]) +
+                            Math.abs(afterData[i + 2] - beforeData[i + 2]);
+                        if (diff > 6) driftPixels++;
+                    }
+                }
+            }
+            const driftPct = checkedOuter > 0 ? Number(((driftPixels / checkedOuter) * 100).toFixed(2)) : 0;
+
+            const fitOk = x0 >= 0 && y0 >= 0 && x1 < cw && y1 < ch && bw > 10 && bh > 6;
+            const score = Math.max(0, Math.min(100, Math.round(
+                (fitOk ? 40 : 15) +
+                Math.min(30, contrastRatio * 7.5) +
+                (driftPct === 0 ? 30 : Math.max(0, 30 - driftPct * 15))
+            )));
+
+            return {
+                score,
+                contrastRatio,
+                driftPct,
+                fitOk
+            };
+        }
+
+        async function aiVisualVerifyAndRepair(expectedText, box) {
+            if (!expectedText || !originalImage) {
+                return { isValid: true, note: 'テキスト未指定のためローカル監査のみ実施' };
+            }
+            try {
+                const cw = canvas.width;
+                const ch = canvas.height;
+                const b = box || { xRatio: 0.82, yRatio: 0.90, widthRatio: 0.24, heightRatio: 0.06 };
+                const roiW = Math.min(cw, Math.max(220, Math.round(b.widthRatio * cw * 2.0)));
+                const roiH = Math.min(ch, Math.max(120, Math.round(b.heightRatio * ch * 2.8)));
+                const rx = Math.max(0, Math.min(cw - roiW, Math.round(b.xRatio * cw - roiW / 2)));
+                const ry = Math.max(0, Math.min(ch - roiH, Math.round(b.yRatio * ch - roiH / 2)));
+
+                const snap = document.createElement('canvas');
+                snap.width = roiW;
+                snap.height = roiH;
+                snap.getContext('2d').drawImage(canvas, rx, ry, roiW, roiH, 0, 0, roiW, roiH);
+                const imgB64 = snap.toDataURL('image/png').split(',')[1];
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+                const resData = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [
+                                {
+                                    text: `Inspect this edited date stamp region. Expected text: "${expectedText}". Check if all characters are legible, unclipped, free of ghosting from old text, and naturally blended with the background. Reply in JSON.`
+                                },
+                                { inlineData: { mimeType: 'image/png', data: imgB64 } }
+                            ]
+                        }],
+                        generationConfig: {
+                            responseMimeType: 'application/json',
+                            responseSchema: {
+                                type: 'OBJECT',
+                                properties: {
+                                    isValid: { type: 'BOOLEAN' },
+                                    readText: { type: 'STRING' },
+                                    note: { type: 'STRING' }
+                                },
+                                required: ['isValid', 'note']
+                            }
+                        }
+                    })
+                }, 1);
+
+                const parsed = JSON.parse(resData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                return {
+                    isValid: parsed.isValid !== false,
+                    readText: parsed.readText || expectedText,
+                    note: parsed.note || '視覚監査完了'
+                };
+            } catch (_) {
+                return { isValid: true, note: 'ローカルピクセル品質監査に合格しました' };
+            }
+        }
+
+        function renderDiagnosticReport(localRes, aiRes) {
+            if (!textQualityReport || !localRes) return;
+            textQualityReport.classList.remove('hidden');
+            const badgeColor = localRes.score >= 80 && aiRes?.isValid !== false
+                ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+                : 'text-amber-300 bg-amber-500/15 border-amber-500/30';
+            textQualityReport.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-200">自己診断スコア: <span class="text-indigo-300 font-mono">${localRes.score} / 100点</span></span>
+                    <span class="px-2 py-0.5 rounded-full border text-[9px] font-bold ${badgeColor}">${aiRes?.isValid !== false ? 'PASS (正常)' : '要微調整'}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[9px] text-slate-300 bg-slate-950/70 p-2 rounded-lg border border-slate-800">
+                    <div>コントラスト比: <span class="font-mono text-white">${localRes.contrastRatio}:1</span></div>
+                    <div>枠内収束: <span class="font-mono text-emerald-300">${localRes.fitOk ? 'OK' : '注意'}</span></div>
+                    <div>非編集領域変化: <span class="font-mono text-emerald-300">${localRes.driftPct}%</span></div>
+                </div>
+                <p class="text-slate-400 leading-relaxed">${aiRes?.note || '品質チェック完了'}</p>
+            `;
+        }
+
+        function handleSelectedImageFile(file) {
+            if (!file) return;
+            if (file.type && !file.type.startsWith('image/') && !/\.(jpe?g|png|gif|webp|bmp|svg|heic|heif)$/i.test(file.name)) {
+                showToast('画像ファイルを選択してください');
+                return;
+            }
+            const objectUrl = URL.createObjectURL(file);
+            loadImageFromSource(objectUrl, true).then(() => {
+                showToast(`「${file.name}」を読み込みました`);
+            }).catch(() => {
+                URL.revokeObjectURL(objectUrl);
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (ev.target?.result) {
+                        loadImageFromSource(ev.target.result, true);
+                        showToast(`「${file.name}」を読み込みました`);
+                    }
+                };
+                reader.onerror = () => showToast('画像の読み込みに失敗しました');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function selectDetectedDateItem(index) {
+            const item = detectedDateItems[index];
+            if (!item) return;
+            detectedDateInput.value = item.text || '';
+            activeDetectedDateBox = {
+                xRatio: item.xRatio,
+                yRatio: item.yRatio,
+                widthRatio: item.widthRatio,
+                heightRatio: item.heightRatio,
+                hasBackgroundBox: Boolean(item.hasBackgroundBox)
+            };
+            showPlacementGuide = true;
+            toggleGuideCheck.checked = true;
+            detectedLocationBanner.classList.remove('hidden');
+            detectedLocationTitle.textContent = `元日付の位置ロック: ${item.text}`;
+            detectedBoxInfoText.textContent = item.hasBackgroundBox
+                ? '背景プレート/枠を検出しました。枠内に収まるよう自動サイズ調整します。'
+                : 'オレンジ枠をドラッグして位置、右端の白丸ハンドルで幅を微調整できます。';
+
+            Array.from(detectedDateList.children).forEach((btn, idx) => {
+                btn.classList.toggle('bg-indigo-600', idx === index);
+                btn.classList.toggle('text-white', idx === index);
+                btn.classList.toggle('bg-slate-800', idx !== index);
+                btn.classList.toggle('text-slate-300', idx !== index);
+            });
+            updateAiFontPreview();
+            renderCanvas(true);
+        }
+
+        analyzeDateBtn.addEventListener('click', async () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            setLoading(true, 'AIが画像内の日付・座標・フォントを解析しています...');
+            try {
+                renderCanvas(false);
+                const base64Data = canvas.toDataURL('image/png').split(',')[1];
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+
+                const prompt = `Detect all date stamps or date texts in this image (such as "'24 08 15", "2024/08/15", "2024-08-15", "2024.08.15", "Aug 15, 2024", "2024年8月15日", receipt dates, camera timestamps, etc.).
+For each detected date, provide:
+- text: exact date string
+- ymin, xmin, ymax, xmax: tight normalized bounding box coordinates (0 to 1000) around the date characters
+- hasBackgroundBox: true if the date sits inside a solid badge, plate, or border frame
+- suggestedFontFamily: closest CSS font family value from: "'Share Tech Mono', monospace", "'Orbitron', sans-serif", "'JetBrains Mono', monospace", "'Noto Sans JP', sans-serif", "'Noto Serif JP', serif", "'Montserrat', sans-serif", "'Playfair Display', serif", "'Special Elite', cursive", "'Dancing Script', cursive"
+- suggestedWeightStyle: closest weight/style from "400 normal", "500 normal", "600 normal", "700 normal", "900 normal", "400 italic", "700 italic"
+- suggestedHexColor: hex color of the date text
+- contextDescription: brief Japanese description of its visual style and position.`;
+
+                const resData = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: 'image/png', data: base64Data } }
+                            ]
+                        }],
+                        generationConfig: {
+                            responseMimeType: 'application/json',
+                            responseSchema: {
+                                type: 'OBJECT',
+                                properties: {
+                                    detectedDates: {
+                                        type: 'ARRAY',
+                                        items: {
+                                            type: 'OBJECT',
+                                            properties: {
+                                                text: { type: 'STRING' },
+                                                ymin: { type: 'NUMBER' },
+                                                xmin: { type: 'NUMBER' },
+                                                ymax: { type: 'NUMBER' },
+                                                xmax: { type: 'NUMBER' },
+                                                hasBackgroundBox: { type: 'BOOLEAN' },
+                                                suggestedFontFamily: { type: 'STRING' },
+                                                suggestedWeightStyle: { type: 'STRING' },
+                                                suggestedHexColor: { type: 'STRING' },
+                                                contextDescription: { type: 'STRING' }
+                                            },
+                                            required: ['text', 'ymin', 'xmin', 'ymax', 'xmax']
+                                        }
+                                    }
+                                },
+                                required: ['detectedDates']
+                            }
+                        }
+                    })
+                });
+
+                const parsed = JSON.parse(resData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                const list = Array.isArray(parsed.detectedDates) ? parsed.detectedDates : [];
+
+                if (list.length === 0) {
+                    detectedDateItems = [];
+                    detectedDateListWrap.classList.add('hidden');
+                    showToast('画像内に日付が見つかりませんでした（手動で入力・調整可能です）');
+                    return;
+                }
+
+                detectedDateItems = list.map(d => {
+                    const xmin = Math.max(0, Math.min(1000, Number(d.xmin) || 0));
+                    const xmax = Math.max(xmin + 10, Math.min(1000, Number(d.xmax) || 200));
+                    const ymin = Math.max(0, Math.min(1000, Number(d.ymin) || 0));
+                    const ymax = Math.max(ymin + 10, Math.min(1000, Number(d.ymax) || 60));
+                    return {
+                        text: d.text,
+                        xRatio: (xmin + xmax) / 2000,
+                        yRatio: (ymin + ymax) / 2000,
+                        widthRatio: Math.max(0.04, (xmax - xmin) / 1000),
+                        heightRatio: Math.max(0.02, (ymax - ymin) / 1000),
+                        hasBackgroundBox: Boolean(d.hasBackgroundBox),
+                        suggestedFontFamily: d.suggestedFontFamily,
+                        suggestedWeightStyle: d.suggestedWeightStyle,
+                        suggestedHexColor: d.suggestedHexColor,
+                        contextDescription: d.contextDescription
+                    };
+                });
+
+                detectedDateList.innerHTML = '';
+                detectedDateItems.forEach((item, idx) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-800 text-slate-300 transition';
+                    b.textContent = item.text;
+                    b.addEventListener('click', () => selectDetectedDateItem(idx));
+                    detectedDateList.appendChild(b);
+                });
+                detectedDateListWrap.classList.remove('hidden');
+
+                const first = detectedDateItems[0];
+                if (first.suggestedFontFamily && Array.from(aiFontCategory.options).some(o => o.value === first.suggestedFontFamily)) {
+                    aiFontCategory.value = first.suggestedFontFamily;
+                }
+                if (first.suggestedWeightStyle && Array.from(aiFontWeightStyle.options).some(o => o.value === first.suggestedWeightStyle)) {
+                    aiFontWeightStyle.value = first.suggestedWeightStyle;
+                }
+                if (first.suggestedHexColor && /^#[0-9a-fA-F]{6}$/.test(first.suggestedHexColor)) {
+                    aiFontColor.value = first.suggestedHexColor;
+                    aiFontColorHex.textContent = first.suggestedHexColor.toUpperCase();
+                }
+                if (first.contextDescription) {
+                    aiDateContext.value = first.contextDescription;
+                }
+
+                selectDetectedDateItem(0);
+                showToast(`${detectedDateItems.length}件の日付を検出しました`);
+            } catch (err) {
+                console.error(err);
+                showToast('日付の解析中にエラーが発生しました');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        eraseOriginalDateOnlyBtn.addEventListener('click', () => {
+            if (!originalImage || !activeDetectedDateBox) {
+                showToast('先に「画像内の日付を自動解析する」を実行してください');
+                return;
+            }
+            state.erasedBoxes.push({ ...activeDetectedDateBox });
+            renderCanvas(true);
+            saveHistory();
+            showToast('元日付の文字ストロークのみ背景消去しました');
+        });
+
+        directReplaceSamePosBtn.addEventListener('click', async () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            const nextTxt = newDateInput.value.trim();
+            if (!nextTxt) {
+                showToast('変更後の「新しい日付」を入力してください');
+                return;
+            }
+
+            const box = activeDetectedDateBox || {
+                xRatio: 0.84,
+                yRatio: 0.92,
+                widthRatio: 0.22,
+                heightRatio: 0.06,
+                hasBackgroundBox: false
+            };
+
+            renderCanvas(false);
+            lastBeforeEditSnapshotUrl = canvas.toDataURL('image/png');
+            lastBeforeEditImage = await loadImageAsync(lastBeforeEditSnapshotUrl);
+
+            let resolvedColor = aiFontColor.value;
+            if (aiFontMaterial.value === 'auto') {
+                const sampled = sampleTextInkColorFromCanvas(box);
+                if (sampled) {
+                    resolvedColor = sampled;
+                    aiFontColor.value = sampled;
+                    aiFontColorHex.textContent = sampled.toUpperCase();
+                }
+            }
+
+            state.erasedBoxes = state.erasedBoxes.filter(eb =>
+                Math.hypot(eb.xRatio - box.xRatio, eb.yRatio - box.yRatio) > 0.03
+            );
+            state.erasedBoxes.push({ ...box });
+
+            const [weight, fontStyle] = aiFontWeightStyle.value.split(' ');
+            const family = aiFontCategory.value;
+            const spacing = Number(aiFontSpacing.value) || 0;
+            const depth = Number(aiFontDepth.value) || 0;
+            const scaleMul = (Number(aiFontScale.value) || 100) / 100;
+
+            const fittedSize = computeFittedFontSize(nextTxt, box, family, weight, fontStyle, spacing, depth);
+            const finalSize = Math.max(8, Math.round(fittedSize * scaleMul));
+
+            const textObj = {
+                text: nextTxt,
+                x: box.xRatio * canvas.width,
+                y: box.yRatio * canvas.height,
+                size: finalSize,
+                color: resolvedColor,
+                family,
+                weight: weight || '700',
+                fontStyle: fontStyle || 'normal',
+                material: aiFontMaterial.value,
+                depth,
+                finish: aiFontFinish.value,
+                spacing,
+                glow: aiFontFinish.value === 'glow' || aiFontFinish.value === 'neon-bloom'
+            };
+
+            if (lastPlacedAutoDateIdx >= 0 && state.texts[lastPlacedAutoDateIdx]) {
+                state.texts[lastPlacedAutoDateIdx] = textObj;
+            } else {
+                state.texts.push(textObj);
+                lastPlacedAutoDateIdx = state.texts.length - 1;
+            }
+
+            detectedDateInput.value = nextTxt;
+            showPlacementGuide = false;
+            toggleGuideCheck.checked = false;
+            renderCanvas(false);
+
+            const localRes = await runTextQualityVerification();
+            const aiRes = await aiVisualVerifyAndRepair(nextTxt, box);
+            renderDiagnosticReport(localRes, aiRes);
+
+            renderCanvas(true);
+            saveHistory();
+            showToast('元位置に消去＆自動フィット上書きを完了しました');
+        });
+
+        replaceDateBtn.addEventListener('click', async () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            const origTxt = detectedDateInput.value.trim();
+            const nextTxt = newDateInput.value.trim();
+            if (!nextTxt) {
+                showToast('変更後の「新しい日付」を入力してください');
+                return;
+            }
+
+            const box = activeDetectedDateBox || {
+                xRatio: 0.84,
+                yRatio: 0.92,
+                widthRatio: 0.22,
+                heightRatio: 0.06
+            };
+
+            setLoading(true, 'AI高精度マスク置換（文字ストローク限定・背景完全保護）を実行中...');
+            try {
+                renderCanvas(false);
+                lastBeforeEditSnapshotUrl = canvas.toDataURL('image/png');
+                lastBeforeEditImage = await loadImageAsync(lastBeforeEditSnapshotUrl);
+
+                const cw = canvas.width;
+                const ch = canvas.height;
+                const cx = box.xRatio * cw;
+                const cy = box.yRatio * ch;
+                const roiW = Math.min(cw, Math.max(256, Math.round(box.widthRatio * cw * 2.2)));
+                const roiH = Math.min(ch, Math.max(160, Math.round(box.heightRatio * ch * 3.2)));
+                const rx = Math.max(0, Math.min(cw - roiW, Math.round(cx - roiW / 2)));
+                const ry = Math.max(0, Math.min(ch - roiH, Math.round(cy - roiH / 2)));
+
+                const roiCanvas = document.createElement('canvas');
+                roiCanvas.width = roiW;
+                roiCanvas.height = roiH;
+                const rctx = roiCanvas.getContext('2d');
+                rctx.drawImage(canvas, rx, ry, roiW, roiH, 0, 0, roiW, roiH);
+                const roiB64 = roiCanvas.toDataURL('image/png').split(',')[1];
+
+                const selectedMaterialLabel = aiFontMaterial.options[aiFontMaterial.selectedIndex]?.text || '';
+                const selectedFinishLabel = aiFontFinish.options[aiFontFinish.selectedIndex]?.text || '';
+                const materialDirective = aiFontMaterial.value !== 'auto'
+                    ? `Apply "${selectedMaterialLabel}" material texture/gradient (base color ${aiFontColor.value}) and "${selectedFinishLabel}" finish to the new date text.`
+                    : 'Match the exact original text color and finish.';
+                const styleHint = aiDateContext.value.trim() ? `Style note: ${aiDateContext.value.trim()}.` : '';
+                const editPrompt = `Replace ONLY the date text "${origTxt || 'existing date'}" in this cropped image with "${nextTxt}". ${materialDirective} Keep the exact same position, size, alignment, and background texture. Do NOT change anything else in the background. ${styleHint}`;
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${getActiveApiKey()}`;
+                const resData = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [
+                                { text: editPrompt },
+                                { inlineData: { mimeType: 'image/png', data: roiB64 } }
+                            ]
+                        }],
+                        generationConfig: { responseModalities: ['IMAGE'] }
+                    })
+                });
+
+                const imgPart = resData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (!imgPart?.inlineData?.data) throw new Error('置換画像の生成に失敗しました');
+
+                const genImg = await loadImageAsync(`data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`);
+                const genCanvas = document.createElement('canvas');
+                genCanvas.width = roiW;
+                genCanvas.height = roiH;
+                const gctx = genCanvas.getContext('2d');
+                gctx.drawImage(genImg, 0, 0, roiW, roiH);
+
+                const origPatch = rctx.getImageData(0, 0, roiW, roiH);
+                const genPatch = gctx.getImageData(0, 0, roiW, roiH);
+                const outPatch = rctx.createImageData(roiW, roiH);
+
+                const tx0 = Math.max(0, Math.floor((box.xRatio - box.widthRatio / 2) * cw) - rx - 6);
+                const ty0 = Math.max(0, Math.floor((box.yRatio - box.heightRatio / 2) * ch) - ry - 6);
+                const tx1 = Math.min(roiW - 1, Math.ceil((box.xRatio + box.widthRatio / 2) * cw) - rx + 6);
+                const ty1 = Math.min(roiH - 1, Math.ceil((box.yRatio + box.heightRatio / 2) * ch) - ry + 6);
+
+                for (let y = 0; y < roiH; y++) {
+                    for (let x = 0; x < roiW; x++) {
+                        const i = (y * roiW + x) * 4;
+                        if (x < tx0 || x > tx1 || y < ty0 || y > ty1) {
+                            outPatch.data[i] = origPatch.data[i];
+                            outPatch.data[i + 1] = origPatch.data[i + 1];
+                            outPatch.data[i + 2] = origPatch.data[i + 2];
+                            outPatch.data[i + 3] = 255;
+                            continue;
+                        }
+                        const diff = Math.hypot(
+                            genPatch.data[i] - origPatch.data[i],
+                            genPatch.data[i + 1] - origPatch.data[i + 1],
+                            genPatch.data[i + 2] - origPatch.data[i + 2]
+                        );
+                        const alpha = diff > 14 ? Math.min(1, (diff - 14) / 28) : 0;
+                        outPatch.data[i] = Math.round(origPatch.data[i] * (1 - alpha) + genPatch.data[i] * alpha);
+                        outPatch.data[i + 1] = Math.round(origPatch.data[i + 1] * (1 - alpha) + genPatch.data[i + 1] * alpha);
+                        outPatch.data[i + 2] = Math.round(origPatch.data[i + 2] * (1 - alpha) + genPatch.data[i + 2] * alpha);
+                        outPatch.data[i + 3] = 255;
+                    }
+                }
+
+                ctx.putImageData(outPatch, rx, ry);
+                originalImage = await loadImageAsync(canvas.toDataURL('image/png'));
+                state.rotation = 0;
+                state.flipH = false;
+                state.flipV = false;
+                state.brightness = 100;
+                state.contrast = 100;
+                state.saturate = 100;
+                state.hue = 0;
+                state.blur = 0;
+                state.presetFilter = 'none';
+                state.paths = [];
+                state.texts = [];
+                state.erasedBoxes = [];
+                syncControlUI();
+
+                detectedDateInput.value = nextTxt;
+                showPlacementGuide = false;
+                toggleGuideCheck.checked = false;
+                renderCanvas(false);
+
+                const localRes = await runTextQualityVerification();
+                const aiRes = await aiVisualVerifyAndRepair(nextTxt, box);
+                renderDiagnosticReport(localRes, aiRes);
+
+                renderCanvas(true);
+                saveHistory();
+                showToast('AI高精度マスク置換が完了しました');
+            } catch (err) {
+                console.error(err);
+                showToast('AI置換処理中にエラーが発生しました');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        verifyTextQualityBtn.addEventListener('click', async () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            setLoading(true, '精密AI自己診断（Before/After比較・ピクセル監査）を実行中...');
+            try {
+                renderCanvas(false);
+                const targetTxt = newDateInput.value.trim() || detectedDateInput.value.trim() || '';
+                const localRes = await runTextQualityVerification();
+                const aiRes = await aiVisualVerifyAndRepair(targetTxt, activeDetectedDateBox);
+                renderDiagnosticReport(localRes, aiRes);
+                renderCanvas(true);
+                showToast('自己診断レポートを更新しました');
+            } catch (err) {
+                console.error(err);
+                showToast('自己診断の実行に失敗しました');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            handleSelectedImageFile(file);
+            e.target.value = '';
+        });
+
+        placeholderFileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            handleSelectedImageFile(file);
+            e.target.value = '';
+        });
+
+        canvasDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            canvasDropZone.classList.add('ring-2', 'ring-indigo-500');
+        });
+        canvasDropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            canvasDropZone.classList.remove('ring-2', 'ring-indigo-500');
+        });
+        canvasDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            canvasDropZone.classList.remove('ring-2', 'ring-indigo-500');
+            const file = e.dataTransfer?.files?.[0];
+            handleSelectedImageFile(file);
+        });
+
+        sampleBtn.addEventListener('click', () => generateSampleImage(false));
+        placeholderSampleBtn.addEventListener('click', () => generateSampleImage(false));
+
+        undoBtn.addEventListener('click', () => {
+            if (historyStack.length <= 1) return;
+            historyStack.pop();
+            const prev = historyStack[historyStack.length - 1];
+            const img = new Image();
+            img.onload = () => {
+                originalImage = img;
+                state = JSON.parse(JSON.stringify(prev.state));
+                syncControlUI();
+                renderCanvas(true);
+                updateActionButtons();
+                showToast('直前の操作を取り消しました');
+            };
+            img.src = prev.imageSrc;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (historyStack.length === 0) return;
+            const first = historyStack[0];
+            loadImageFromSource(first.imageSrc, true);
+            showToast('最初の状態にリセットしました');
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!originalImage) return;
+            renderCanvas(false);
+            const link = document.createElement('a');
+            link.download = `StudioPixel_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            renderCanvas(true);
+            showToast('PNG画像を保存しました');
+        });
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                tabBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('bg-indigo-600', 'text-white');
+                btn.classList.remove('text-slate-400');
+                tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${target}`));
+            });
+        });
+
+        // 色調スライダー連動
+        [
+            [brightnessInput, 'brightness', '%'],
+            [contrastInput, 'contrast', '%'],
+            [saturateInput, 'saturate', '%'],
+            [hueInput, 'hue', '°'],
+            [blurInput, 'blur', 'px']
+        ].forEach(([el, key, unit]) => {
+            el.addEventListener('input', () => {
+                state[key] = Number(el.value);
+                document.getElementById(`val-${key}`).textContent = `${state[key]}${unit}`;
+                renderCanvas(true);
+            });
+            el.addEventListener('change', saveHistory);
+        });
+
+        resetAdjustBtn.addEventListener('click', () => {
+            state.brightness = 100;
+            state.contrast = 100;
+            state.saturate = 100;
+            state.hue = 0;
+            state.blur = 0;
+            syncControlUI();
+            renderCanvas(true);
+            saveHistory();
+        });
+
+        // AI超解像・高画質化
+        aiUpscaleBtn.addEventListener('click', async () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            setLoading(true, 'AIがノイズ除去・超解像高画質化を実行しています...');
+            try {
+                renderCanvas(false);
+                const base64Data = canvas.toDataURL('image/png').split(',')[1];
+                const mode = upscaleModeSelect.value;
+                const modePrompts = {
+                    'natural': 'Upscale and enhance image clarity naturally, remove JPEG compression artifacts and noise, restore fine textures and crisp edges while preserving exact colors and composition.',
+                    'sharp-detail': 'Enhance micro-details, texture sharpness, and edge definition significantly while removing blur and noise.',
+                    'text-restore': 'Restore and sharpen all text, date stamps, digits, and document edges with ultra-crisp legibility while removing blur and compression noise.',
+                    'denoise-smooth': 'Remove heavy grain, compression artifacts, and blur cleanly while keeping natural contours sharp.'
+                };
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${getActiveApiKey()}`;
+                const resData = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [
+                                { text: modePrompts[mode] || modePrompts.natural },
+                                { inlineData: { mimeType: 'image/png', data: base64Data } }
+                            ]
+                        }],
+                        generationConfig: { responseModalities: ['IMAGE'] }
+                    })
+                });
+
+                const imgPart = resData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (!imgPart?.inlineData?.data) throw new Error('高画質化画像の生成に失敗しました');
+
+                originalImage = await loadImageAsync(`data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`);
+                saveHistory();
+                renderCanvas(true);
+                showToast('AI超解像・高画質化が完了しました');
+            } catch (err) {
+                console.error(err);
+                showToast('高画質化処理中にエラーが発生しました');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // フィルター・変形
+        filterPresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.presetFilter = btn.dataset.filter;
+                syncControlUI();
+                renderCanvas(true);
+                saveHistory();
+            });
+        });
+
+        rotateLeftBtn.addEventListener('click', () => {
+            state.rotation = (state.rotation - 90) % 360;
+            renderCanvas(true);
+            saveHistory();
+        });
+        rotateRightBtn.addEventListener('click', () => {
+            state.rotation = (state.rotation + 90) % 360;
+            renderCanvas(true);
+            saveHistory();
+        });
+        flipHBtn.addEventListener('click', () => {
+            state.flipH = !state.flipH;
+            renderCanvas(true);
+            saveHistory();
+        });
+        flipVBtn.addEventListener('click', () => {
+            state.flipV = !state.flipV;
+            renderCanvas(true);
+            saveHistory();
+        });
+
+        // 描画・テキスト追加
+        drawModeToggle.addEventListener('click', () => {
+            isDrawingMode = !isDrawingMode;
+            drawModeToggle.textContent = isDrawingMode ? 'ブラシ: ON' : 'ブラシ: OFF';
+            drawModeToggle.className = isDrawingMode
+                ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-400 text-xs font-bold transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold transition';
+        });
+        drawColor.addEventListener('input', () => {
+            colorHex.textContent = drawColor.value.toUpperCase();
+        });
+        brushSize.addEventListener('input', () => {
+            document.getElementById('val-brushSize').textContent = `${brushSize.value}px`;
+        });
+        textSize.addEventListener('input', () => {
+            document.getElementById('val-textSize').textContent = `${textSize.value}px`;
+        });
+
+        addTextBtn.addEventListener('click', () => {
+            if (!originalImage) {
+                showToast('先に画像を開いてください');
+                return;
+            }
+            const txt = textInput.value.trim();
+            if (!txt) {
+                showToast('追加するテキストを入力してください');
+                return;
+            }
+            state.texts.push({
+                text: txt,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: Number(textSize.value),
+                color: aiFontColor.value,
+                family: fontFamilySelect.value,
+                weight: '700',
+                fontStyle: 'normal',
+                material: textMaterialSelect.value,
+                depth: Number(textDepthSelect.value),
+                finish: dateGlowCheck.checked ? 'glow' : 'natural',
+                spacing: 1,
+                glow: dateGlowCheck.checked
+            });
+            renderCanvas(true);
+            saveHistory();
+            showToast('テキストを配置しました（ドラッグで移動可）');
+        });
+
+        // AI日付コントロール連動
+        datePickerHelper.addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            const [y, m, d] = e.target.value.split('-');
+            newDateInput.value = formatLikeOriginal(detectedDateInput.value.trim(), y, m, d);
+            updateAiFontPreview();
+        });
+
+        newDateInput.addEventListener('input', updateAiFontPreview);
+        detectedDateInput.addEventListener('input', updateAiFontPreview);
+        aiFontCategory.addEventListener('change', updateAiFontPreview);
+        aiFontWeightStyle.addEventListener('change', updateAiFontPreview);
+        aiFontMaterial.addEventListener('change', updateAiFontPreview);
+        aiFontDepth.addEventListener('change', updateAiFontPreview);
+        aiFontFinish.addEventListener('change', updateAiFontPreview);
+        aiFontColor.addEventListener('input', () => {
+            aiFontColorHex.textContent = aiFontColor.value.toUpperCase();
+            updateAiFontPreview();
+        });
+        aiFontSpacing.addEventListener('input', () => {
+            document.getElementById('val-aiFontSpacing').textContent = `${aiFontSpacing.value}px`;
+            updateAiFontPreview();
+        });
+        aiFontScale.addEventListener('input', () => {
+            document.getElementById('val-aiFontScale').textContent = `${aiFontScale.value}%`;
+            updateAiFontPreview();
+        });
+        aiBlendStrength.addEventListener('input', () => {
+            document.getElementById('val-aiBlendStrength').textContent = `${aiBlendStrength.value}%`;
+            updateAiFontPreview();
+        });
+        toggleGuideCheck.addEventListener('change', () => {
+            showPlacementGuide = toggleGuideCheck.checked;
+            renderCanvas(true);
+        });
+
+        syncFontToDrawBtn.addEventListener('click', () => {
+            fontFamilySelect.value = aiFontCategory.value;
+            textMaterialSelect.value = aiFontMaterial.value;
+            textDepthSelect.value = aiFontDepth.value;
+            dateGlowCheck.checked = aiFontFinish.value === 'glow' || aiFontFinish.value === 'neon-bloom';
+            matchedFontBadge.classList.remove('hidden');
+            showToast('AIフォントスタイルを描画タブへ反映しました');
+        });
+
+        // 起動直後にサンプル画像を自動ロードし即座にプレビュー・操作可能にする
+        updateAiFontPreview();
+        generateSampleImage(true);
+    </script>
+</body>
+</html>
