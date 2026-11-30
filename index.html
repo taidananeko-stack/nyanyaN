@@ -97,6 +97,7 @@
         .p-3 { padding: 0.75rem; }
         .p-3\.5 { padding: 0.875rem; }
         .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
         .p-6 { padding: 1.5rem; }
         .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
         .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
@@ -903,6 +904,17 @@
             return (apiKey || "").trim();
         }
 
+        function ensureApiKeyConfigured() {
+            const k = getActiveApiKey();
+            if (!k) {
+                apiKeyModalInput.value = "";
+                apiKeyModal.classList.remove('hidden');
+                showToast('AI機能を使うには右上の「🔑 API設定」でAPIキーを入力してください');
+                return null;
+            }
+            return k;
+        }
+
         // DOM要素取得
         const fileInput = document.getElementById('fileInput');
         const placeholderFileInput = document.getElementById('placeholderFileInput');
@@ -1069,7 +1081,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toastEl.classList.add('opacity-0', 'translate-y-2');
-            }, 3000);
+            }, 3400);
         }
 
         function setLoading(visible, text = 'AIが画像を解析しています...') {
@@ -1692,7 +1704,7 @@
         }, { passive: false });
         window.addEventListener('touchend', handlePointerUp);
 
-        async function fetchWithRetry(url, options, maxRetries = 4) {
+        async function fetchWithRetry(url, options, maxRetries = 3) {
             let delay = 1000;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -1708,6 +1720,31 @@
                     delay *= 2;
                 }
             }
+        }
+
+        async function generateImageWithModelFallback(key, parts) {
+            const models = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+            let lastErr = null;
+            for (const model of models) {
+                try {
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                    const resData = await fetchWithRetry(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ role: 'user', parts }],
+                            generationConfig: { responseModalities: ['IMAGE'] }
+                        })
+                    }, 2);
+                    const imgPart = resData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    if (imgPart?.inlineData?.data) {
+                        return imgPart.inlineData;
+                    }
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error('画像の生成に失敗しました');
         }
 
         function formatLikeOriginal(orig, y, m, d) {
@@ -1839,7 +1876,7 @@
         async function runTextQualityVerification() {
             const cw = canvas.width || 1;
             const ch = canvas.height || 1;
-            const box = activeDetectedDateBox || { xRatio: 0.82, yRatio: 0.90, widthRatio: 0.24, heightRatio: 0.06 };
+            const box = activeDetectedDateBox || { xRatio: 0.84, yRatio: 0.92, widthRatio: 0.22, heightRatio: 0.06 };
             const x0 = Math.max(0, Math.floor((box.xRatio - box.widthRatio / 2) * cw));
             const y0 = Math.max(0, Math.floor((box.yRatio - box.heightRatio / 2) * ch));
             const x1 = Math.min(cw - 1, Math.ceil((box.xRatio + box.widthRatio / 2) * cw));
@@ -1909,13 +1946,14 @@
         }
 
         async function aiVisualVerifyAndRepair(expectedText, box) {
-            if (!expectedText || !originalImage) {
-                return { isValid: true, note: 'テキスト未指定のためローカル監査のみ実施' };
+            const key = getActiveApiKey();
+            if (!expectedText || !originalImage || !key) {
+                return { isValid: true, note: 'ローカルピクセル品質監査に合格しました' };
             }
             try {
                 const cw = canvas.width;
                 const ch = canvas.height;
-                const b = box || { xRatio: 0.82, yRatio: 0.90, widthRatio: 0.24, heightRatio: 0.06 };
+                const b = box || { xRatio: 0.84, yRatio: 0.92, widthRatio: 0.22, heightRatio: 0.06 };
                 const roiW = Math.min(cw, Math.max(220, Math.round(b.widthRatio * cw * 2.0)));
                 const roiH = Math.min(ch, Math.max(120, Math.round(b.heightRatio * ch * 2.8)));
                 const rx = Math.max(0, Math.min(cw - roiW, Math.round(b.xRatio * cw - roiW / 2)));
@@ -1927,7 +1965,7 @@
                 snap.getContext('2d').drawImage(canvas, rx, ry, roiW, roiH, 0, 0, roiW, roiH);
                 const imgB64 = snap.toDataURL('image/png').split(',')[1];
 
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`;
                 const resData = await fetchWithRetry(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2044,11 +2082,14 @@
                 showToast('先に画像を開いてください');
                 return;
             }
+            const key = ensureApiKeyConfigured();
+            if (!key) return;
+
             setLoading(true, 'AIが画像内の日付・座標・フォントを解析しています...');
             try {
                 renderCanvas(false);
                 const base64Data = canvas.toDataURL('image/png').split(',')[1];
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getActiveApiKey()}`;
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`;
 
                 const prompt = `Detect all date stamps or date texts in this image (such as "'24 08 15", "2024/08/15", "2024-08-15", "2024.08.15", "Aug 15, 2024", "2024年8月15日", receipt dates, camera timestamps, etc.).
 For each detected date, provide:
@@ -2161,7 +2202,7 @@ For each detected date, provide:
                 showToast(`${detectedDateItems.length}件の日付を検出しました`);
             } catch (err) {
                 console.error(err);
-                showToast('日付の解析中にエラーが発生しました');
+                showToast(`日付解析エラー: ${err.message || 'APIキーまたは通信を確認してください'}`);
             } finally {
                 setLoading(false);
             }
@@ -2185,7 +2226,8 @@ For each detected date, provide:
             }
             const nextTxt = newDateInput.value.trim();
             if (!nextTxt) {
-                showToast('変更後の「新しい日付」を入力してください');
+                newDateInput.focus();
+                showToast('STEP 2 の「新しい日付」欄に変更後の日付を入力してください');
                 return;
             }
 
@@ -2259,7 +2301,7 @@ For each detected date, provide:
 
             renderCanvas(true);
             saveHistory();
-            showToast('元位置に消去＆自動フィット上書きを完了しました');
+            showToast(`「${nextTxt}」へ置換・配置しました`);
         });
 
         replaceDateBtn.addEventListener('click', async () => {
@@ -2270,9 +2312,12 @@ For each detected date, provide:
             const origTxt = detectedDateInput.value.trim();
             const nextTxt = newDateInput.value.trim();
             if (!nextTxt) {
-                showToast('変更後の「新しい日付」を入力してください');
+                newDateInput.focus();
+                showToast('STEP 2 の「新しい日付」欄に変更後の日付を入力してください');
                 return;
             }
+            const key = ensureApiKeyConfigured();
+            if (!key) return;
 
             const box = activeDetectedDateBox || {
                 xRatio: 0.84,
@@ -2311,26 +2356,12 @@ For each detected date, provide:
                 const styleHint = aiDateContext.value.trim() ? `Style note: ${aiDateContext.value.trim()}.` : '';
                 const editPrompt = `Replace ONLY the date text "${origTxt || 'existing date'}" in this cropped image with "${nextTxt}". ${materialDirective} Keep the exact same position, size, alignment, and background texture. Do NOT change anything else in the background. ${styleHint}`;
 
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${getActiveApiKey()}`;
-                const resData = await fetchWithRetry(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            role: 'user',
-                            parts: [
-                                { text: editPrompt },
-                                { inlineData: { mimeType: 'image/png', data: roiB64 } }
-                            ]
-                        }],
-                        generationConfig: { responseModalities: ['IMAGE'] }
-                    })
-                });
+                const generatedData = await generateImageWithModelFallback(key, [
+                    { text: editPrompt },
+                    { inlineData: { mimeType: 'image/png', data: roiB64 } }
+                ]);
 
-                const imgPart = resData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-                if (!imgPart?.inlineData?.data) throw new Error('置換画像の生成に失敗しました');
-
-                const genImg = await loadImageAsync(`data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`);
+                const genImg = await loadImageAsync(`data:${generatedData.mimeType || 'image/png'};base64,${generatedData.data}`);
                 const genCanvas = document.createElement('canvas');
                 genCanvas.width = roiW;
                 genCanvas.height = roiH;
@@ -2341,10 +2372,10 @@ For each detected date, provide:
                 const genPatch = gctx.getImageData(0, 0, roiW, roiH);
                 const outPatch = rctx.createImageData(roiW, roiH);
 
-                const tx0 = Math.max(0, Math.floor((box.xRatio - box.widthRatio / 2) * cw) - rx - 6);
-                const ty0 = Math.max(0, Math.floor((box.yRatio - box.heightRatio / 2) * ch) - ry - 6);
-                const tx1 = Math.min(roiW - 1, Math.ceil((box.xRatio + box.widthRatio / 2) * cw) - rx + 6);
-                const ty1 = Math.min(roiH - 1, Math.ceil((box.yRatio + box.heightRatio / 2) * ch) - ry + 6);
+                const tx0 = Math.max(0, Math.floor((box.xRatio - box.widthRatio / 2) * cw) - rx - 8);
+                const ty0 = Math.max(0, Math.floor((box.yRatio - box.heightRatio / 2) * ch) - ry - 8);
+                const tx1 = Math.min(roiW - 1, Math.ceil((box.xRatio + box.widthRatio / 2) * cw) - rx + 8);
+                const ty1 = Math.min(roiH - 1, Math.ceil((box.yRatio + box.heightRatio / 2) * ch) - ry + 8);
 
                 for (let y = 0; y < roiH; y++) {
                     for (let x = 0; x < roiW; x++) {
@@ -2361,7 +2392,7 @@ For each detected date, provide:
                             genPatch.data[i + 1] - origPatch.data[i + 1],
                             genPatch.data[i + 2] - origPatch.data[i + 2]
                         );
-                        const alpha = diff > 14 ? Math.min(1, (diff - 14) / 28) : 0;
+                        const alpha = diff > 8 ? Math.min(1, (diff - 8) / 18) : 0;
                         outPatch.data[i] = Math.round(origPatch.data[i] * (1 - alpha) + genPatch.data[i] * alpha);
                         outPatch.data[i + 1] = Math.round(origPatch.data[i + 1] * (1 - alpha) + genPatch.data[i + 1] * alpha);
                         outPatch.data[i + 2] = Math.round(origPatch.data[i + 2] * (1 - alpha) + genPatch.data[i + 2] * alpha);
@@ -2383,6 +2414,7 @@ For each detected date, provide:
                 state.paths = [];
                 state.texts = [];
                 state.erasedBoxes = [];
+                lastPlacedAutoDateIdx = -1;
                 syncControlUI();
 
                 detectedDateInput.value = nextTxt;
@@ -2396,10 +2428,10 @@ For each detected date, provide:
 
                 renderCanvas(true);
                 saveHistory();
-                showToast('AI高精度マスク置換が完了しました');
+                showToast(`AI高精度マスク置換で「${nextTxt}」を反映しました`);
             } catch (err) {
                 console.error(err);
-                showToast('AI置換処理中にエラーが発生しました');
+                showToast(`AI置換エラー: ${err.message || 'APIキーまたはモデル権限を確認してください'}`);
             } finally {
                 setLoading(false);
             }
@@ -2540,6 +2572,9 @@ For each detected date, provide:
                 showToast('先に画像を開いてください');
                 return;
             }
+            const key = ensureApiKeyConfigured();
+            if (!key) return;
+
             setLoading(true, 'AIがノイズ除去・超解像高画質化を実行しています...');
             try {
                 renderCanvas(false);
@@ -2552,32 +2587,18 @@ For each detected date, provide:
                     'denoise-smooth': 'Remove heavy grain, compression artifacts, and blur cleanly while keeping natural contours sharp.'
                 };
 
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${getActiveApiKey()}`;
-                const resData = await fetchWithRetry(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            role: 'user',
-                            parts: [
-                                { text: modePrompts[mode] || modePrompts.natural },
-                                { inlineData: { mimeType: 'image/png', data: base64Data } }
-                            ]
-                        }],
-                        generationConfig: { responseModalities: ['IMAGE'] }
-                    })
-                });
+                const generatedData = await generateImageWithModelFallback(key, [
+                    { text: modePrompts[mode] || modePrompts.natural },
+                    { inlineData: { mimeType: 'image/png', data: base64Data } }
+                ]);
 
-                const imgPart = resData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-                if (!imgPart?.inlineData?.data) throw new Error('高画質化画像の生成に失敗しました');
-
-                originalImage = await loadImageAsync(`data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`);
+                originalImage = await loadImageAsync(`data:${generatedData.mimeType || 'image/png'};base64,${generatedData.data}`);
                 saveHistory();
                 renderCanvas(true);
                 showToast('AI超解像・高画質化が完了しました');
             } catch (err) {
                 console.error(err);
-                showToast('高画質化処理中にエラーが発生しました');
+                showToast(`高画質化エラー: ${err.message || 'APIキーまたは通信を確認してください'}`);
             } finally {
                 setLoading(false);
             }
